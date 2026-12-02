@@ -356,7 +356,7 @@ window.KFZ_REGEX_TABLE = {
   LL: /^(?:landsberg(?:[\s.,\/()-]*(?:am[\s.,\/()-]*lech[\s.,\/()-]*|lech[\s.,\/()-]*))?)$/i,
   LM: /^(?:limburg(?:[\s.,\/()-]*(?:an[\s.,\/()-]*der[\s.,\/()-]*lahn[\s.,\/()-]*|lahn[\s.,\/()-]*))?)$/i,
   LN: /^(?:l(?:ü|ue?)bb?en)$/i,
-  LÖ: /^(?:l(?:ö|oe?)rach)$/i,
+  LÖ: /^(?:l(?:ö|oe?)rr?ach)$/i,
   LÖB: /^(?:l(?:ö|oe?)bau)$/i,
   LOS: /^(?:(?:land[\s.,\/()-]*)?(?:kreis[\s.,\/()-]*)?(?:oder|s?pree?|oder[\s.,\/()-]*spree?))$/i,
   LP: /^(?:lipp?stadt)$/i,
