@@ -31,43 +31,53 @@
 
       <div id="license-plate"></div>
 
-      <p></p>
-
-      <input
-        type="search"
-        id="guess"
-        name="kfz-city-guess"
-        autocomplete="one-time-code"
-        autocorrect="off"
-        autocapitalize="off"
-        spellcheck="false"
-        enterkeyhint="done"
-        placeholder="Ort Eingeben"
-        autofocus
-      >
-      <button id="checkGuess">Einreichen</button>
-
-      <p></p>
+      <div class="guess-row">
+        <input
+          type="search"
+          id="guess"
+          name="kfz-city-guess"
+          autocomplete="one-time-code"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="done"
+          placeholder="Ort Eingeben"
+          autofocus
+        >
+        <button id="checkGuess">Einreichen</button>
+      </div>
 
       <div id="result"></div>
-
-      <p></p>
-
-      <div id="image-container"></div>
       <div id="button-container"></div>
-      <div id="points"></div>
-      <div id="percentage"></div>
+      <div id="image-container"></div>
+
+      <div class="score-row">
+        <div id="points"></div>
+        <div id="percentage"></div>
+      </div>
+
+      <!-- Unified Brand Block (rotated eagle behind staggered text on both desktop & mobile) -->
+      <div class="trainer-brand-wrapper">
+        <div class="titleDesktopDiv">
+          <div class="titleDesktop">
+            <h1 style="color: #666666">Deutschlands</h1>
+            <h1 style="color: #ff0000">&emsp;&nbsp;KFZ-Kennzeichen</h1>
+            <h1 style="color: #ffcc00">&emsp;&emsp;&nbsp;Trainer</h1>
+          </div>
+          <div class="brdLogoContainerDesktop">
+            <img src="../../images/brdlogo.png" alt="Bundesrepublik Deutschland Logo">
+          </div>
+        </div>
+      </div>
+
     </div>
 
     <div id="homebutton">
-
       <div class="container">
-        <a href="../../index.html">
-          <img src="../../images/icons/whitehouse.png" id="house" width=40px height=40px>
-          <button class="btn"></button>
+        <a href="../../index.html" aria-label="Startseite">
+          <img src="../../images/icons/whitehouse.png" id="house" width="40" height="40" alt="Home">
         </a>
       </div>
-
     </div>
 
     <div id="content">

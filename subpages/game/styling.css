@@ -1,6 +1,28 @@
 @font-face {
-    font-family: 'platefont';
-    src: url('../fonts/EuroPlate.ttf') format('truetype');
+  font-family: 'platefont';
+  src: url('../../fonts/EuroPlate.ttf') format('truetype');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #181818;
+  color: white;
+  transition: background-color 0.5s;
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 #license-plate {
@@ -12,59 +34,54 @@
   margin: 15px auto;
 }
 
-@media (max-width: 768px) {
-  #license-plate-container {
-    display: none;
-  }
-
-  #license-plate {
-    display: block;
-  }
+.guess-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 16px auto;
 }
 
-body {
-  background-color: #181818;
-  color: white;
-  transition: background-color 0.5s;
+#result {
+  margin-top: 12px;
 }
 
-#points{
+.score-row {
+  margin-top: 28px;
+}
+
+#points {
   text-align: center;
-  margin-top: 50px;
-  font: 'platefont';
+  font-family: 'platefont', Arial, sans-serif;
   font-size: 40px;
   font-weight: bold;
 }
 
-#percentage{
+#percentage {
   text-align: center;
-  margin-top: 20px;
-  font: "platefont";
+  margin-top: 15px;
+  font-family: 'platefont', Arial, sans-serif;
   font-size: 20px;
   font-weight: bold;
 }
 
 .container {
-    position: absolute;
-    top: 2.5%;
-    right: 3%;
+  position: fixed;
+  top: 2.5%;
+  right: 3%;
+  z-index: 1000;
 }
 
-.container .btn {
-    position: absolute;
-    top: 0px;
-    right: 0px;
-    background-color: transparent;
-    border: none;
-    cursor: pointer;
-    padding: 0;
+.container a {
+  display: inline-block;
+  cursor: pointer;
 }
 
-.container .btn img {
-    width: 10px; 
-    height: auto;
+.container img#house {
+  display: block;
+  width: 40px;
+  height: 40px;
 }
-
 
 /* Input field (#guess) */
 #guess {
@@ -102,14 +119,12 @@ body {
   box-shadow: 0 0 8px rgba(255, 204, 0, 0.5);
 }
 
-
 /* Einreichen button (#checkGuess) */
 #checkGuess {
-  margin-left: 10px;
   padding: 12px 24px;
   font-size: 18px;
   font-weight: bold;
-  font-family: "platefont";
+  font-family: 'platefont', Arial, sans-serif;
   color: #181818;
   background-color: #bbbbbb;
   border: none;
@@ -131,6 +146,7 @@ body {
   padding: 12px 24px;
   font-size: 16px;
   font-weight: bold;
+  font-family: 'platefont', Arial, sans-serif;
   color: #ffffff;
   background-color: #333333;
   border: 2px solid #666666;
@@ -141,20 +157,213 @@ body {
 
 .nextQuestion:hover {
   background-color: #444444;
-  border-color: #3b3b3b;
+  border-color: #ffffff;
 }
 
-/* Mobile stacking for input and button */
-@media (max-width: 600px) {
-  #guess {
-    width: 90%;
+/* ============================================================
+   Unified Brand Logo & Title Block (Desktop & Mobile)
+   ============================================================ */
+.trainer-brand-wrapper {
+  margin: 48px auto 16px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.titleDesktopDiv {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 310px;
+  height: 165px;
+  margin: 0 auto;
+}
+
+.titleDesktop {
+  position: relative;
+  z-index: 1;
+  text-align: left;
+  font-family: 'platefont', Arial, sans-serif;
+  line-height: 1.15;
+}
+
+.titleDesktop h1 {
+  margin: 0;
+  font-size: 28px;
+  font-family: 'platefont', Arial, sans-serif;
+  font-weight: bold;
+}
+
+.brdLogoContainerDesktop {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+
+.brdLogoContainerDesktop img {
+  width: 155px;
+  height: auto;
+  display: block;
+}
+
+/* Standard Desktop scaling (769px - 1366px) */
+@media (min-width: 769px) and (max-width: 1366px) {
+  .titleDesktopDiv {
+    width: 280px;
+    height: 150px;
+  }
+
+  .titleDesktop h1 {
+    font-size: 25px;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 140px;
+  }
+}
+
+/* ============================================================
+   Mobile Compact Layout (<= 768px)
+   ============================================================ */
+@media (max-width: 768px) {
+  body {
+    min-height: 100dvh;
+    padding: 46px 14px 16px 14px;
+  }
+
+  .container {
+    top: 12px;
+    right: 14px;
+  }
+
+  .container img#house {
+    width: 30px;
+    height: 30px;
+  }
+
+  #main > h1 {
+    font-size: 18px;
+    margin: 0 0 6px 0;
+  }
+
+  #license-plate-container {
+    display: none;
+  }
+
+  #license-plate {
     display: block;
-    margin: 0 auto 12px auto;
+    font-size: 36px;
+    margin: 6px auto 10px auto;
+  }
+
+  /* Keep input field and Einreichen button side by side */
+  .guess-row {
+    width: 100%;
+    max-width: 420px;
+    margin: 8px auto;
+    gap: 8px;
+  }
+
+  #guess {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 10px 14px;
+    font-size: 16px;
   }
 
   #checkGuess {
-    margin-left: 0;
-    width: 60%;
-    height: 60%;
+    flex: 0 0 auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 10px 16px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  /* Hide flag on mobile */
+  #image-container {
+    display: none !important;
+  }
+
+  #result {
+    font-size: 14px;
+    line-height: 1.35;
+    margin: 8px auto 4px auto;
+    max-width: 420px;
+  }
+
+  #button-container {
+    margin: 4px auto;
+  }
+
+  .nextQuestion {
+    padding: 9px 18px;
+    font-size: 14px;
+    margin-top: 6px !important;
+  }
+
+  /* Score and percentage on the same line */
+  .score-row {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  #points {
+    margin-top: 0;
+    font-size: 22px;
+  }
+
+  #percentage {
+    margin-top: 0;
+    font-size: 18px;
+  }
+
+  /* Same rotated-eagle desktop format centered in the open middle area below the score */
+  .trainer-brand-wrapper {
+    margin: 34px auto 12px auto;
+    padding: 0;
+  }
+
+  .titleDesktopDiv {
+    display: flex;
+    width: 245px;
+    height: 135px;
+  }
+
+  .titleDesktop h1 {
+    font-size: 21px !important;
+    line-height: 1.15;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 100px;
+  }
+}
+
+/* Very narrow screens (< 360px) */
+@media (max-width: 360px) {
+  .titleDesktopDiv {
+    width: 215px;
+    height: 120px;
+  }
+
+  .titleDesktop h1 {
+    font-size: 18px !important;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 90px;
   }
 }

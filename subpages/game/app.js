@@ -31,7 +31,7 @@ function requireKfzRegexTable() {
 }
 
 function setEinreichenButtonVisible(visible) {
-  const displayValue = visible ? "inline" : "none";
+  const displayValue = visible ? "inline-block" : "none";
   const button =
     document.getElementById("checkGuess") ||
     document.querySelector('button[onclick="checkGuess()"]') ||
@@ -75,14 +75,14 @@ function resetGame() {
     percentageDiv.style.color = "";
   }
 
-  const nextButton = document.querySelector(".nextQuestion");
-  if (nextButton) {
-    nextButton.remove();
+  const buttonContainer = document.getElementById("button-container");
+  if (buttonContainer) {
+    buttonContainer.innerHTML = "";
   }
 
   const guessEl = document.getElementById("guess");
   if (guessEl) {
-    guessEl.style.display = "inline";
+    guessEl.style.display = "";
   }
   setEinreichenButtonVisible(true);
 
@@ -103,9 +103,9 @@ function startNextQuestion() {
 }
 
 function advanceRoundOrNextQuestion() {
-  const nextButton = document.querySelector(".nextQuestion");
-  if (nextButton) {
-    nextButton.remove();
+  const buttonContainer = document.getElementById("button-container");
+  if (buttonContainer) {
+    buttonContainer.innerHTML = "";
   }
 
   tryCount = 0;
@@ -155,7 +155,7 @@ document.addEventListener("click", function (event) {
     checkGuess();
   }
 
-  if (event.target.className === "nextQuestion") {
+  if (event.target.classList.contains("nextQuestion")) {
     advanceRoundOrNextQuestion();
   }
 
@@ -165,7 +165,7 @@ document.addEventListener("click", function (event) {
   }
 });
 
-// Uso del enter para mayor comodidad
+// Enter key handling
 const guessElement = document.getElementById("guess");
 if (guessElement) {
   guessElement.addEventListener("keyup", handleEnterKey);
@@ -376,7 +376,7 @@ async function drawLicensePlate(code, land, preserveFeedback = false) {
     document.getElementById("result").innerText = "";
 
     if (!roundFinished) {
-      document.getElementById("guess").style.display = "inline";
+      document.getElementById("guess").style.display = "";
       setEinreichenButtonVisible(true);
 
       // User can guess instantly after updating the plate
@@ -440,13 +440,17 @@ function getColorFromPercentage(percentage) {
 
 function showFlag() {
   const imageContainer = document.getElementById("image-container");
+  if (!imageContainer) return;
 
   imageContainer.textContent = "";
 
+  // Do not show flag on mobile viewports
+  if (isMobileViewport()) {
+    return;
+  }
+
   const newImage = document.createElement("img");
-
   newImage.src = `../../images/flags/${currentPlate.land}.png`;
-
   newImage.style.marginTop = "10px";
   newImage.style.width = "83px";
   newImage.style.height = "50px";
@@ -455,15 +459,17 @@ function showFlag() {
 }
 
 function showButton() {
-  const newButton = document.createElement("button");
+  const buttonContainer = document.getElementById("button-container");
+  if (!buttonContainer) return;
 
+  buttonContainer.innerHTML = "";
+
+  const newButton = document.createElement("button");
   newButton.textContent = roundFinished
     ? "Neu starten"
     : "Nächstes Kfz-Kennzeichen";
   newButton.style.marginTop = "10px";
-  newButton.style.padding = "10px";
   newButton.className = "nextQuestion";
 
-  const buttonContainer = document.getElementById("button-container");
   buttonContainer.appendChild(newButton);
 }
