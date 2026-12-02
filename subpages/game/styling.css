@@ -80,6 +80,17 @@ body {
   outline: none;
   text-align: center;
   transition: border-color 0.25s, box-shadow 0.25s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#guess::-webkit-search-cancel-button,
+#guess::-webkit-search-decoration,
+#guess::-webkit-search-results-button,
+#guess::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 #guess::placeholder {
@@ -91,11 +102,6 @@ body {
   box-shadow: 0 0 8px rgba(255, 204, 0, 0.5);
 }
 
-#guess::-webkit-search-cancel-button,
-#guess::-webkit-search-decoration {
-  -webkit-appearance: none;
-  appearance: none;
-}
 
 /* Einreichen button (#checkGuess) */
 #checkGuess {
