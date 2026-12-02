@@ -240,7 +240,7 @@
           <input type="text" id="plateCode" placeholder="e.g. M" autocomplete="off" />
         </div>
         <div>
-          <label for="testInputs">Test Options (one per line or comma-separated)</label>
+          <label for="testInputs">Test Options (one per line)</label>
           <textarea
             id="testInputs"
             placeholder="München&#10;Muenchen&#10;Munchen&#10;Landeshauptstadt München"
@@ -261,7 +261,7 @@
   </div>
 
   <!-- Adjust the path below if kfzRegexTable.js is in another folder -->
-  <script src="kfzRegexTable.js"></script>
+  <script src="../kfzRegexTable.js"></script>
   <script>
     function requireKfzRegexTable() {
       if (
@@ -358,7 +358,7 @@
       `;
 
       const options = testInputsEl.value
-        .split(/\r?\n|,/)
+        .split(/\r?\n/)
         .map((s) => s.trim())
         .filter((s) => s.length > 0);
 
