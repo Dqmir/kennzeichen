@@ -91,6 +91,12 @@ body {
   box-shadow: 0 0 8px rgba(255, 204, 0, 0.5);
 }
 
+#guess::-webkit-search-cancel-button,
+#guess::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* Einreichen button (#checkGuess) */
 #checkGuess {
   margin-left: 10px;
