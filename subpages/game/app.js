@@ -1,0 +1,469 @@
+let currentPlate = {};
+let availablePlates = [];
+
+// Set points to 0
+let points = 0;
+let total = 0;
+let roundTotal = 0;
+let tryCount = 0;
+let roundFinished = false;
+let hasAttempted = false;
+
+// Other objects
+let resultDiv = document.querySelector("#result");
+let guessInput = document.querySelector("#guess");
+
+// Get current area
+const queryString = window.location.search;
+const urlParams = new URLSearchParams(queryString);
+const area = urlParams.get("area");
+
+function requireKfzRegexTable() {
+  if (
+    typeof window.KFZ_REGEX_TABLE !== "object" ||
+    window.KFZ_REGEX_TABLE === null
+  ) {
+    throw new Error(
+      "Missing required file/global: kfzRegexTable.js must define window.KFZ_REGEX_TABLE before app.js runs.",
+    );
+  }
+  return window.KFZ_REGEX_TABLE;
+}
+
+function setEinreichenButtonVisible(visible) {
+  const displayValue = visible ? "inline" : "none";
+  const button =
+    document.getElementById("checkGuess") ||
+    document.querySelector('button[onclick="checkGuess()"]') ||
+    Array.from(
+      document.querySelectorAll(
+        'button, input[type="submit"], input[type="button"]',
+      ),
+    ).find((el) =>
+      /einreichen|einrechnen/i.test(el.textContent || el.value || ""),
+    );
+
+  if (button) {
+    button.style.display = displayValue;
+  }
+}
+
+function getPlatesForArea(selectedArea) {
+  if (selectedArea && selectedArea !== "Deutschland") {
+    return licensePlates.filter((plate) => plate.land === selectedArea);
+  }
+  return [...licensePlates];
+}
+
+function resetGame() {
+  points = 0;
+  tryCount = 0;
+  roundFinished = false;
+  hasAttempted = false;
+  availablePlates = getPlatesForArea(area);
+  roundTotal = availablePlates.length;
+  total = roundTotal;
+
+  const pointsDiv = document.getElementById("points");
+  if (pointsDiv) {
+    pointsDiv.innerText = `0 / ${total}`;
+  }
+
+  const percentageDiv = document.getElementById("percentage");
+  if (percentageDiv) {
+    percentageDiv.innerText = "0.00%";
+    percentageDiv.style.color = "";
+  }
+
+  const nextButton = document.querySelector(".nextQuestion");
+  if (nextButton) {
+    nextButton.remove();
+  }
+
+  const guessEl = document.getElementById("guess");
+  if (guessEl) {
+    guessEl.style.display = "inline";
+  }
+  setEinreichenButtonVisible(true);
+
+  startNextQuestion();
+}
+
+function startNextQuestion() {
+  currentPlate = getRandomLicensePlate();
+  if (!currentPlate) {
+    return;
+  }
+
+  if (area && area !== "Deutschland") {
+    updatePage(currentPlate.land);
+  }
+
+  drawLicensePlate(currentPlate.code, currentPlate.land);
+}
+
+function advanceRoundOrNextQuestion() {
+  const nextButton = document.querySelector(".nextQuestion");
+  if (nextButton) {
+    nextButton.remove();
+  }
+
+  tryCount = 0;
+
+  if (roundFinished) {
+    resetGame();
+  } else {
+    startNextQuestion();
+  }
+}
+
+// Page load
+window.addEventListener("load", function () {
+  try {
+    requireKfzRegexTable();
+  } catch (error) {
+    console.error(error);
+    if (resultDiv) {
+      resultDiv.innerText = "Fehler: kfzRegexTable.js wurde nicht geladen.";
+    }
+    return;
+  }
+
+  points = 0;
+  tryCount = 0;
+  roundFinished = false;
+  hasAttempted = false;
+  availablePlates = getPlatesForArea(area);
+  roundTotal = availablePlates.length;
+  total = roundTotal;
+
+  if (availablePlates.length === 0) {
+    if (resultDiv) {
+      resultDiv.innerText = "No license plates available for this area.";
+    }
+    return;
+  }
+
+  showPoints();
+  showPercentage();
+  startNextQuestion();
+});
+
+// User guess
+document.addEventListener("click", function (event) {
+  if (event.target.id === "checkGuess" && tryCount === 0) {
+    checkGuess();
+  }
+
+  if (event.target.className === "nextQuestion") {
+    advanceRoundOrNextQuestion();
+  }
+
+  const link = event.target.closest("a[href]");
+  if (link) {
+    saveBestScore();
+  }
+});
+
+// Uso del enter para mayor comodidad
+const guessElement = document.getElementById("guess");
+if (guessElement) {
+  guessElement.addEventListener("keyup", handleEnterKey);
+}
+
+function handleEnterKey(event) {
+  if (event.key === "Enter" && tryCount === 0) {
+    checkGuess();
+  } else if (event.key === "Enter" && tryCount === 1) {
+    advanceRoundOrNextQuestion();
+  }
+}
+
+function extractRegexList(entry) {
+  if (!entry) return [];
+  if (entry instanceof RegExp) return [entry];
+  if (Array.isArray(entry)) {
+    return entry.filter((item) => item instanceof RegExp);
+  }
+  if (typeof entry === "object" && Array.isArray(entry.accept)) {
+    return entry.accept.filter((item) => item instanceof RegExp);
+  }
+  return [];
+}
+
+function isGuessValid(guess, plateOrCity) {
+  const regexTable = requireKfzRegexTable();
+  const cleanGuess = String(guess || "").trim();
+  if (!cleanGuess) {
+    return false;
+  }
+
+  const plate =
+    typeof plateOrCity === "object" && plateOrCity !== null
+      ? plateOrCity
+      : { code: "", city: String(plateOrCity || ""), kreis: "" };
+
+  const patterns = extractRegexList(regexTable[plate.code]);
+  if (patterns.length === 0) {
+    console.warn(
+      `No regex entry found in KFZ_REGEX_TABLE for code "${plate.code}".`,
+    );
+    return false;
+  }
+
+  return patterns.some((regex) => regex.test(cleanGuess));
+}
+
+function checkGuess() {
+  const guess = String(document.querySelector("#guess").value.trim());
+  hasAttempted = true;
+
+  let feedback = "";
+  if (isGuessValid(guess, currentPlate)) {
+    points += 1;
+
+    if (currentPlate.kreis.includes("Stadt"))
+      feedback = `Richtig! ${currentPlate.code} gehört zu ${currentPlate.city} in der ${currentPlate.kreis} (${currentPlate.land}).`;
+    else
+      feedback = `Richtig! ${currentPlate.code} gehört zu ${currentPlate.city} im ${currentPlate.kreis} (${currentPlate.land})`;
+  } else {
+    if (currentPlate.kreis.includes("Stadt"))
+      feedback = `Falsch. ${currentPlate.code} gehört zu ${currentPlate.city} in der ${currentPlate.kreis} (${currentPlate.land}).`;
+    else
+      feedback = `Falsch. ${currentPlate.code} gehört zu ${currentPlate.city} im ${currentPlate.kreis} (${currentPlate.land})`;
+  }
+
+  showFlag();
+  showPoints();
+  showPercentage();
+
+  if (availablePlates.length === 0) {
+    roundFinished = true;
+    saveBestScore();
+    resultDiv.innerText = `${feedback}\n\n Alle Kennzeichen gezeigt! Klicken Sie auf „Neu starten“, um ein neues Spiel zu beginnen`;
+
+    const guessEl = document.getElementById("guess");
+    if (guessEl) {
+      guessEl.style.display = "none";
+    }
+    setEinreichenButtonVisible(false);
+  } else {
+    resultDiv.innerText = feedback;
+  }
+
+  showButton();
+  tryCount++;
+}
+
+function getRandomLicensePlate() {
+  if (availablePlates.length === 0) {
+    return null;
+  }
+
+  const randomIndex = Math.floor(Math.random() * availablePlates.length);
+  const [selectedPlate] = availablePlates.splice(randomIndex, 1);
+
+  return selectedPlate;
+}
+
+const BEST_SCORES_STORAGE_KEY = "kfzBestScores";
+
+function getBestScores() {
+  try {
+    const raw = localStorage.getItem(BEST_SCORES_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (error) {
+    console.warn("Could not read best scores from localStorage:", error);
+    return {};
+  }
+}
+
+function saveBestScore() {
+  if (!hasAttempted) {
+    return;
+  }
+
+  const fixedTotal = roundTotal || total;
+  if (!fixedTotal || fixedTotal <= 0) {
+    return;
+  }
+
+  const regionKey = area && area.trim() ? area.trim() : "Deutschland";
+  const percentage = Number(((points / fixedTotal) * 100).toFixed(2));
+  const scores = getBestScores();
+  const currentBest = scores[regionKey];
+
+  const isBetter =
+    !currentBest ||
+    percentage > currentBest.bestPercentage ||
+    (percentage === currentBest.bestPercentage &&
+      points > currentBest.bestPoints) ||
+    (percentage === currentBest.bestPercentage &&
+      fixedTotal > currentBest.bestTotal);
+
+  if (isBetter) {
+    scores[regionKey] = {
+      bestPoints: points,
+      bestTotal: fixedTotal,
+      bestPercentage: percentage,
+    };
+
+    try {
+      localStorage.setItem(BEST_SCORES_STORAGE_KEY, JSON.stringify(scores));
+    } catch (error) {
+      console.warn("Could not save best score to localStorage:", error);
+    }
+  }
+}
+
+window.addEventListener("pagehide", saveBestScore);
+window.addEventListener("beforeunload", saveBestScore);
+
+/* Functions for drawing license plate and updating ui */
+
+const loadCustomFont = async () => {
+  try {
+    const font = new FontFace("platefont", "url(../../fonts/EuroPlate.ttf)");
+    const loadedFont = await font.load();
+    document.fonts.add(loadedFont);
+  } catch (error) {
+    console.warn(
+      "Custom font could not be loaded, using fallback font.",
+      error,
+    );
+  }
+};
+
+function isMobileViewport() {
+  return window.matchMedia("(max-width: 768px)").matches;
+}
+
+async function drawLicensePlate(code, land, preserveFeedback = false) {
+  await loadCustomFont();
+
+  const plateTextEl = document.getElementById("license-plate");
+  if (plateTextEl) {
+    plateTextEl.textContent = code;
+  }
+
+  const canvas = document.getElementById("license-plate-canvas");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    if (!isMobileViewport()) {
+      const img = new Image();
+      img.src = "../../images/plates/" + land + ".png";
+
+      img.onload = function () {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx.font = '83px "platefont", sans-serif';
+        ctx.fillStyle = "black";
+        ctx.textAlign = "center";
+        ctx.fillText(code, 140, 80);
+      };
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  if (!preserveFeedback) {
+    const imageContainer = document.getElementById("image-container");
+    if (imageContainer) {
+      imageContainer.textContent = "";
+    }
+
+    document.getElementById("guess").value = "";
+    document.getElementById("result").innerText = "";
+
+    if (!roundFinished) {
+      document.getElementById("guess").style.display = "inline";
+      setEinreichenButtonVisible(true);
+
+      // User can guess instantly after updating the plate
+      if (guessInput) {
+        guessInput.focus();
+      }
+    }
+  }
+}
+
+window.addEventListener("resize", function () {
+  if (currentPlate && currentPlate.code && currentPlate.land) {
+    drawLicensePlate(currentPlate.code, currentPlate.land, true);
+  }
+});
+
+/* Functions to update page */
+function updatePage(area) {
+  var contentSections = document.getElementsByClassName("content-section");
+  for (var i = 0; i < contentSections.length; i++) {
+    contentSections[i].style.display = "none";
+  }
+
+  var selectedContent = document.getElementById(area + "-content");
+  if (selectedContent) {
+    selectedContent.style.display = "block";
+    document.title = area + "s Trainer";
+    document.getElementById("favicon").href =
+      "../../images/icons/pages/" + area + ".png";
+  } else {
+    document.getElementById("content").innerHTML = "<p>Content not found.</p>";
+  }
+}
+
+function showPoints() {
+  const pointsDiv = document.getElementById("points");
+  const displayTotal = roundTotal || total;
+  pointsDiv.innerText = `${points} / ${displayTotal}`;
+}
+
+function showPercentage() {
+  const percentageDiv = document.getElementById("percentage");
+  const displayTotal = roundTotal || total;
+  const percentage = displayTotal > 0 ? (points / displayTotal) * 100 : 0;
+  const percentageString = percentage.toFixed(2) + "%";
+
+  const color = getColorFromPercentage(percentage);
+
+  percentageDiv.innerText = percentageString;
+  percentageDiv.style.color = color;
+}
+
+function getColorFromPercentage(percentage) {
+  const boundedPercentage = Math.min(100, Math.max(0, percentage));
+
+  const red = Math.min(255, Math.floor((100 - boundedPercentage) * 2.55));
+  const green = Math.min(255, Math.floor(boundedPercentage * 2.55));
+
+  return `rgb(${red}, ${green}, 0)`;
+}
+
+function showFlag() {
+  const imageContainer = document.getElementById("image-container");
+
+  imageContainer.textContent = "";
+
+  const newImage = document.createElement("img");
+
+  newImage.src = `../../images/flags/${currentPlate.land}.png`;
+
+  newImage.style.marginTop = "10px";
+  newImage.style.width = "83px";
+  newImage.style.height = "50px";
+
+  imageContainer.appendChild(newImage);
+}
+
+function showButton() {
+  const newButton = document.createElement("button");
+
+  newButton.textContent = roundFinished
+    ? "Neu starten"
+    : "Nächstes Kfz-Kennzeichen";
+  newButton.style.marginTop = "10px";
+  newButton.style.padding = "10px";
+  newButton.className = "nextQuestion";
+
+  const buttonContainer = document.getElementById("button-container");
+  buttonContainer.appendChild(newButton);
+}

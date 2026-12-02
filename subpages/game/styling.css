@@ -1,0 +1,148 @@
+@font-face {
+    font-family: 'platefont';
+    src: url('../fonts/EuroPlate.ttf') format('truetype');
+}
+
+#license-plate {
+  display: none;
+  font-family: 'platefont', Arial, sans-serif;
+  font-size: 48px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin: 15px auto;
+}
+
+@media (max-width: 768px) {
+  #license-plate-container {
+    display: none;
+  }
+
+  #license-plate {
+    display: block;
+  }
+}
+
+body {
+  background-color: #181818;
+  color: white;
+  transition: background-color 0.5s;
+}
+
+#points{
+  text-align: center;
+  margin-top: 50px;
+  font: 'platefont';
+  font-size: 40px;
+  font-weight: bold;
+}
+
+#percentage{
+  text-align: center;
+  margin-top: 20px;
+  font: "platefont";
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.container {
+    position: absolute;
+    top: 2.5%;
+    right: 3%;
+}
+
+.container .btn {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.container .btn img {
+    width: 10px; 
+    height: auto;
+}
+
+
+/* Input field (#guess) */
+#guess {
+  width: 280px;
+  max-width: 85vw;
+  padding: 12px 20px;
+  font-size: 18px;
+  font-family: Arial, sans-serif;
+  color: #ffffff;
+  background-color: #2b2b2b;
+  border: 2px solid #555555;
+  border-radius: 30px;
+  outline: none;
+  text-align: center;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+#guess::placeholder {
+  color: #aaaaaa;
+}
+
+#guess:focus {
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 204, 0, 0.5);
+}
+
+/* Einreichen button (#checkGuess) */
+#checkGuess {
+  margin-left: 10px;
+  padding: 12px 24px;
+  font-size: 18px;
+  font-weight: bold;
+  font-family: "platefont";
+  color: #181818;
+  background-color: #bbbbbb;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+#checkGuess:hover {
+  background-color: #ffffff;
+}
+
+#checkGuess:active {
+  transform: scale(0.97);
+}
+
+/* Next question / Restart button created dynamically by app.js */
+.nextQuestion {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #333333;
+  border: 2px solid #666666;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.nextQuestion:hover {
+  background-color: #444444;
+  border-color: #3b3b3b;
+}
+
+/* Mobile stacking for input and button */
+@media (max-width: 600px) {
+  #guess {
+    width: 90%;
+    display: block;
+    margin: 0 auto 12px auto;
+  }
+
+  #checkGuess {
+    margin-left: 0;
+    width: 60%;
+    height: 60%;
+  }
+}

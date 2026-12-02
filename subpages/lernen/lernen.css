@@ -1,0 +1,383 @@
+/* Initialization of the fonts to be used in the page, platefont for titles and searchbarfont
+   for other text elements */
+
+@font-face {
+  font-family: 'searchbarfont';
+  src: url('../../fonts/searchbarfont.otf');
+}
+
+@font-face {
+  font-family: 'platefont';
+  src: url('../../fonts/EuroPlate.ttf');
+}
+
+/* Elimination of the native browser searchbar elements and decorations */
+
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  display: none;
+}
+
+/* Elimination of the native browser scrollbar */
+
+::-webkit-scrollbar {
+  width: 0px;
+}
+
+/* General settings for the page */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #181818;
+}
+
+/* General settings for the search elements */
+
+.search {
+  --padding: 10px;
+  width: 400px;
+  display: flex;
+  align-items: center;
+  padding: var(--padding);
+  border-radius: 30px;
+  background-color: #808080;
+  transition: box-shadow 0.25s;
+}
+
+.search:focus-within {
+  box-shadow: 0 0 5px #ffffff;
+}
+
+.search-input {
+  font-size: 20px;
+  font-family: 'searchbarfont';
+  color: #000000;
+  margin-left: var(--padding);
+  outline: none;
+  border: none;
+  background: transparent;
+  flex: 1;
+}
+
+.search-input option {
+  background-color: #808080;
+}
+
+.search-input option:hover,
+.search-input option:checked {
+  background-color: #404040;
+}
+
+.search-input::placeholder,
+.search-icon {
+  color: black;
+}
+
+#city {
+  margin-top: 20px;
+}
+
+#bundesland {
+  margin-top: 20px;
+}
+
+/* General settings for the license plate showcase div */
+
+#table {
+  overflow: hidden;
+  overflow-y: scroll;
+  scroll-behavior: smooth;
+  position: relative;
+}
+
+a {
+  color: white;
+  font-family: 'platefont';
+}
+
+/* General settings for the desktop title */
+
+.titleDesktop {
+  font-family: 'platefont';
+}
+
+/* Large Desktop (>= 1537px) */
+@media (min-width: 1537px) {
+  div.titleMobileDiv {
+    display: none;
+  }
+
+  div.main {
+    max-width: 800px;
+    height: 800px;
+    top: 40px;
+    left: 50%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    position: absolute;
+    margin-left: 260px;
+  }
+
+  .titleDesktopDiv {
+    margin-top: 110px;
+  }
+
+  .titleDesktop {
+    position: relative;
+    font-size: 24px;
+    z-index: 1;
+    margin-top: 40px;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 250px;
+    height: 303px;
+    position: relative;
+    z-index: 0;
+    transform: rotate(45deg);
+    left: 75px;
+    top: -220px;
+  }
+
+  .searchbox {
+    position: relative;
+    margin-top: -200px;
+    width: 400px;
+  }
+
+  #table {
+    width: 1000px;
+    height: 690px;
+    top: 70px;
+    left: 110px;
+  }
+}
+
+/* Standard Desktop (1024px - 1536px) */
+@media (min-width: 1024px) and (max-width: 1536px) {
+  .titleMobileDiv {
+    display: none;
+  }
+
+  div.main {
+    max-width: 500px;
+    height: 650px;
+    top: 40px;
+    left: 50%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    position: absolute;
+    margin-left: 150px;
+  }
+
+  #table {
+    width: 800px;
+    height: 540px;
+    top: 50px;
+    left: 110px;
+  }
+
+  .titleDesktopDiv {
+    margin-top: 100px;
+  }
+
+  .titleDesktop {
+    position: relative;
+    font-size: 20px;
+    z-index: 1;
+    margin-top: 0px;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 200px;
+    height: 243px;
+    position: relative;
+    z-index: 0;
+    transform: rotate(45deg);
+    left: 75px;
+    top: -180px;
+  }
+
+  .searchbox {
+    position: relative;
+    margin-top: -200px;
+    width: 400px;
+  }
+}
+
+/* Mobile & Tablet Layout (< 1024px) — matches index.html header, nav, logo, and footer */
+@media (max-width: 1023px) {
+  .titleDesktopDiv {
+    display: none !important;
+  }
+
+  html,
+  body {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* Header & Mobile Logo (from indexstyling.css) */
+  header {
+    width: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    order: 1;
+  }
+
+  header div.titleMobileDiv {
+    width: 260px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  header div.titleMobile {
+    width: 195px;
+    margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    font-family: 'platefont';
+  }
+
+  header div.titleMobile h1 {
+    font-size: 23px;
+    font-family: 'platefont';
+  }
+
+  header div.brdLogoMobile {
+    width: 55px;
+    height: 60px;
+    margin-bottom: 10px;
+  }
+
+  header div.brdLogoMobile img {
+    width: 100%;
+  }
+
+  /* Searchbars container */
+  div.main {
+    width: 100%;
+    max-width: 450px;
+    padding: 16px 16px 0 16px;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    order: 3;
+  }
+
+  /* Move searchbars to the top below nav when results are shown */
+  body.has-results div.main {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+  }
+
+  .searchbox {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .search-input {
+    font-size: 16px;
+    width: 100%;
+  }
+
+  /* Scrollable Results Area */
+  #table {
+    display: none;
+    width: 100%;
+    max-width: 450px;
+    padding: 0 16px;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 16px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    order: 4;
+  }
+
+  #table.active-results {
+    display: block;
+  }
+
+  #scrollable-div {
+    position: relative;
+    width: 100%;
+  }
+}
+
+.container {
+    position: absolute;
+    top: 3%;
+    right: 3%;
+}
+
+.container .btn {
+    position: absolute;
+    top: 0px;
+    right: 0px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.container .btn img {
+    width: 10px; 
+    height: auto;
+}
+
+/* Fine-tuning for very narrow screens */
+@media (max-width: 500px) {
+  .search {
+    --padding: 8px;
+  }
+
+  .search-input {
+    font-size: 14px;
+  }
+
+  #city,
+  #bundesland {
+    margin-top: 12px;
+  }
+}
