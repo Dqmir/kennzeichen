@@ -85,7 +85,6 @@ const licensePlates = [
     { code: 'BÜR', city: 'Büren', kreis: 'Kreis Paderborn', land: 'Nordrhein-Westfalen'},
     { code: 'BÜS', city: 'Büsingen', kreis: 'Landkreis Konstanz', land: 'Baden-Württemberg'},
     { code: 'BÜZ', city: 'Bützow', kreis: 'Landkreis Rostock', land: 'Mecklenburg-Vorpommern'},
-    { code: 'BYL', city: 'Bayerischer Landtag', kreis: 'Bayern, Landesregierung und Landtag', land: 'Bayern'},
     { code: 'BZ', city: 'Bautzen', kreis: 'Landkreis Bautzen', land: 'Sachsen'},
     { code: 'C', city: 'Chemnitz', kreis: 'Stadt Chemnitz', land: 'Sachsen'},
     { code: 'CA', city: 'Calau', kreis: 'Landkreis Oberspreewald-Lausitz', land: 'Brandenburg'},

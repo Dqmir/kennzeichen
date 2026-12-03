@@ -565,7 +565,7 @@ window.KFZ_REGEX_TABLE = {
   SFT: /^(?:sta(?:ß|ss?)furt)$/i,
   SG: /^(?:solingen)$/i,
   SGH: /^(?:sangerhausen)$/i,
-  SHA: /^(?:schw(?:ä|ae?)bisch[\s.,\/()-]*hall)$/i,
+  SHA: /^(?:schw(?:ä|ae?)bisch[\s.,\/()-]*hall?)$/i,
   SHG: /^(?:stadthagen)$/i,
   SHK: /^(?:saa?le(?:[\s.,\/()-]*holzland)?|holzland)(?:[\s.,\/()-]*kreis)?$/i,
   SHL: /^(?:suhl)$/i,
