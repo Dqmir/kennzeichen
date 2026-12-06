@@ -33,7 +33,7 @@
      inkscape:window-x="-8"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
-     inkscape:current-layer="g12" />
+     inkscape:current-layer="layer2" />
   <g
      inkscape:groupmode="layer"
      id="layer2"
@@ -290,18 +290,18 @@
          y="-0.5496273"
          rx="10.032941"
          ry="4.059679" />
-      <text
-         xml:space="preserve"
-         style="font-weight:900;font-size:109.246px;line-height:1.25;font-family:Arial;-inkscape-font-specification:'Arial Heavy';text-decoration-color:#000000;letter-spacing:0px;word-spacing:0px;display:inline;fill:#fdfdfd;stroke-width:16.387;-inkscape-stroke:none;stop-color:#000000;fill-opacity:1"
-         x="35.899136"
-         y="265.70364"
-         id="text1"
-         transform="scale(0.94148546,1.0621513)"><tspan
-           sodipodi:role="line"
-           id="tspan1"
-           style="font-size:109.246px;stroke-width:16.387;fill:#fdfdfd;fill-opacity:1"
-           x="0"
-           y="0">D</tspan></text>
     </g>
+    <text
+       xml:space="preserve"
+       style="font-weight:900;font-size:109.246px;line-height:1.25;font-family:Arial;-inkscape-font-specification:'Arial Heavy';text-decoration-color:#000000;letter-spacing:0px;word-spacing:0px;display:inline;fill:#fdfdfd;fill-opacity:1;stroke-width:16.387;-inkscape-stroke:none;stop-color:#000000"
+       x="35.899139"
+       y="254.92801"
+       id="text1"
+       transform="matrix(0.09153605,0,0,0.1032678,-6.5910749,-6.5910749)"><tspan
+         sodipodi:role="line"
+         id="tspan1"
+         style="font-size:109.246px;fill:#fdfdfd;fill-opacity:1;stroke-width:16.387"
+         x="35.899139"
+         y="254.92801">D</tspan></text>
   </g>
 </svg>
