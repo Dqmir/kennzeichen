@@ -323,9 +323,13 @@ window.addEventListener("beforeunload", saveBestScore);
 
 const loadCustomFont = async () => {
   try {
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
     const font = new FontFace("platefont", "url(../../fonts/EuroPlate.ttf)");
     const loadedFont = await font.load();
     document.fonts.add(loadedFont);
+    await document.fonts.load('83px "platefont"');
   } catch (error) {
     console.warn(
       "Custom font could not be loaded, using fallback font.",
@@ -344,26 +348,53 @@ async function drawLicensePlate(code, land, preserveFeedback = false) {
   const plateTextEl = document.getElementById("license-plate");
   if (plateTextEl) {
     plateTextEl.textContent = code;
+    plateTextEl.style.display = "none";
   }
 
   const canvas = document.getElementById("license-plate-canvas");
   if (canvas) {
+    const mobile = isMobileViewport();
     const ctx = canvas.getContext("2d");
-    if (!isMobileViewport()) {
-      const img = new Image();
-      img.src = "../../images/plates/" + land + ".png";
 
-      img.onload = function () {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    // Proportional to 100x40 (5:2 aspect ratio) on mobile; 600x100 on desktop
+    if (mobile) {
+      canvas.width = 500;
+      canvas.height = 200;
+    } else {
+      canvas.width = 600;
+      canvas.height = 100;
+    }
+
+    const img = new Image();
+    img.src = mobile
+      ? "../../images/plates/template.svg"
+      : "../../images/plates/" + land + ".png";
+
+    img.onload = function () {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "black";
+      ctx.textBaseline = "middle";
+
+      if (mobile) {
+        // Blue EU strip is ~12% of width on standard EU plates; center text in remaining white area
+        ctx.font = 'bold 112px "platefont"';
+        ctx.textAlign = "center";
+        ctx.fillText(code, 275, 106);
+      } else {
+        ctx.textBaseline = "alphabetic";
         ctx.font = '83px "platefont", sans-serif';
-        ctx.fillStyle = "black";
         ctx.textAlign = "center";
         ctx.fillText(code, 140, 80);
-      };
-    } else {
+      }
+    };
+
+    img.onerror = function () {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
+      if (plateTextEl) {
+        plateTextEl.style.display = "block";
+      }
+    };
   }
 
   if (!preserveFeedback) {

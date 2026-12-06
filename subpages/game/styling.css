@@ -252,11 +252,20 @@ body {
   }
 
   #license-plate-container {
-    display: none;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: 6px auto 10px auto;
+  }
+
+  #license-plate-canvas {
+    width: 200px;
+    max-width: 100%;
+    height: 66px;
   }
 
   #license-plate {
-    display: block;
+    display: none;
     font-size: 36px;
     margin: 6px auto 10px auto;
   }
