@@ -25,9 +25,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      showgrid="false"
-     inkscape:zoom="3.27"
-     inkscape:cx="8.8685015"
-     inkscape:cy="63.761468"
+     inkscape:zoom="9.2489567"
+     inkscape:cx="23.245865"
+     inkscape:cy="34.760677"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
      inkscape:window-x="-8"
@@ -60,17 +60,6 @@
          y="-0.71143907"
          rx="6.2589517"
          ry="4.0637112" />
-      <text
-         xml:space="preserve"
-         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:18px;line-height:1.25;font-family:Arial;-inkscape-font-specification:'Arial Bold';font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:0px;word-spacing:0px;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;shape-margin:0;inline-size:0;opacity:1;vector-effect:none;fill:#f6f6f6;fill-opacity:1;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;-inkscape-stroke:none;stop-color:#000000;stop-opacity:1"
-         x="90.821053"
-         y="322.19849"
-         id="text1"
-         transform="matrix(3.962815,0,0,4.5243581,-310.36812,-1188.0563)"><tspan
-           sodipodi:role="line"
-           id="tspan1"
-           x="90.821053"
-           y="322.19849">D</tspan></text>
       <g
          id="g11"
          style="fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-opacity:1"
@@ -301,6 +290,18 @@
          y="-0.5496273"
          rx="10.032941"
          ry="4.059679" />
+      <text
+         xml:space="preserve"
+         style="font-weight:900;font-size:109.246px;line-height:1.25;font-family:Arial;-inkscape-font-specification:'Arial Heavy';text-decoration-color:#000000;letter-spacing:0px;word-spacing:0px;display:inline;fill:#fdfdfd;stroke-width:16.387;-inkscape-stroke:none;stop-color:#000000;fill-opacity:1"
+         x="35.899136"
+         y="265.70364"
+         id="text1"
+         transform="scale(0.94148546,1.0621513)"><tspan
+           sodipodi:role="line"
+           id="tspan1"
+           style="font-size:109.246px;stroke-width:16.387;fill:#fdfdfd;fill-opacity:1"
+           x="0"
+           y="0">D</tspan></text>
     </g>
   </g>
 </svg>
