@@ -48,11 +48,57 @@ function setEinreichenButtonVisible(visible) {
   }
 }
 
-function getPlatesForArea(selectedArea) {
-  if (selectedArea && selectedArea !== "Deutschland") {
-    return licensePlates.filter((plate) => plate.land === selectedArea);
+const SETTINGS_STORAGE_KEY = "kfzTrainerSettings";
+
+function getActiveLicensePlates() {
+  let includeLr = false;
+  let includeEx = false;
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      includeLr = Boolean(parsed.includeLrPlates);
+      includeEx = Boolean(parsed.includeExPlates);
+    }
+  } catch (error) {
+    console.warn("Could not read settings:", error);
   }
-  return [...licensePlates];
+
+  const active = [...licensePlates];
+
+  if (
+    includeLr &&
+    typeof lrlicensePlates !== "undefined" &&
+    Array.isArray(lrlicensePlates)
+  ) {
+    const taggedLrPlates = lrlicensePlates.map((plate) => ({
+      ...plate,
+      isLrPlate: true,
+    }));
+    active.push(...taggedLrPlates);
+  }
+
+  if (
+    includeEx &&
+    typeof exlicensePlates !== "undefined" &&
+    Array.isArray(exlicensePlates)
+  ) {
+    const taggedExPlates = exlicensePlates.map((plate) => ({
+      ...plate,
+      isExPlate: true,
+    }));
+    active.push(...taggedExPlates);
+  }
+
+  return active;
+}
+
+function getPlatesForArea(selectedArea) {
+  const allPlates = getActiveLicensePlates();
+  if (selectedArea && selectedArea !== "Deutschland") {
+    return allPlates.filter((plate) => plate.land === selectedArea);
+  }
+  return allPlates;
 }
 
 function resetGame() {
@@ -99,7 +145,7 @@ function startNextQuestion() {
     updatePage(currentPlate.land);
   }
 
-  drawLicensePlate(currentPlate.code, currentPlate.land);
+  drawLicensePlate(currentPlate.code, currentPlate.land, false, currentPlate.isExPlate);
 }
 
 function advanceRoundOrNextQuestion() {
@@ -218,19 +264,20 @@ function checkGuess() {
   const guess = String(document.querySelector("#guess").value.trim());
   hasAttempted = true;
 
-  let feedback = "";
-  if (isGuessValid(guess, currentPlate)) {
+  const isCorrect = isGuessValid(guess, currentPlate);
+  if (isCorrect) {
     points += 1;
+  }
 
-    if (currentPlate.kreis.includes("Stadt"))
-      feedback = `Richtig! ${currentPlate.code} gehört zu ${currentPlate.city} in der ${currentPlate.kreis} (${currentPlate.land}).`;
-    else
-      feedback = `Richtig! ${currentPlate.code} gehört zu ${currentPlate.city} im ${currentPlate.kreis} (${currentPlate.land})`;
+  const prefix = isCorrect ? "Richtig!" : "Falsch.";
+  let feedback = "";
+
+  if (currentPlate.isLrPlate || currentPlate.isExPlate) {
+    feedback = `${prefix} ${currentPlate.code} gehört zu ${currentPlate.city}.`;
+  } else if (currentPlate.kreis && currentPlate.kreis.includes("Stadt")) {
+    feedback = `${prefix} ${currentPlate.code} gehört zu ${currentPlate.city} in der ${currentPlate.kreis} (${currentPlate.land}).`;
   } else {
-    if (currentPlate.kreis.includes("Stadt"))
-      feedback = `Falsch. ${currentPlate.code} gehört zu ${currentPlate.city} in der ${currentPlate.kreis} (${currentPlate.land}).`;
-    else
-      feedback = `Falsch. ${currentPlate.code} gehört zu ${currentPlate.city} im ${currentPlate.kreis} (${currentPlate.land})`;
+    feedback = `${prefix} ${currentPlate.code} gehört zu ${currentPlate.city} im ${currentPlate.kreis} (${currentPlate.land}).`;
   }
 
   showFlag();
@@ -342,7 +389,7 @@ function isMobileViewport() {
   return window.matchMedia("(max-width: 768px)").matches;
 }
 
-async function drawLicensePlate(code, land, preserveFeedback = false) {
+async function drawLicensePlate(code, land, preserveFeedback = false, isExPlate = false) {
   await loadCustomFont();
 
   const plateTextEl = document.getElementById("license-plate");
@@ -366,9 +413,13 @@ async function drawLicensePlate(code, land, preserveFeedback = false) {
     }
 
     const img = new Image();
-    img.src = mobile
-      ? "../../images/plates/template.svg"
-      : "../../images/plates/" + land + ".png";
+    if (mobile) {
+      img.src = "../../images/plates/template.svg";
+    } else if (isExPlate) {
+      img.src = "../../images/template.png";
+    } else {
+      img.src = "../../images/plates/" + land + ".png";
+    }
 
     img.onload = function () {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -380,7 +431,7 @@ async function drawLicensePlate(code, land, preserveFeedback = false) {
         // Blue EU strip is ~12% of width on standard EU plates; center text in remaining white area
         ctx.font = 'bold 112px "platefont"';
         ctx.textAlign = "center";
-        ctx.fillText(code, 275, 106);
+        ctx.fillText(code, 275, 110);
       } else {
         ctx.textBaseline = "alphabetic";
         ctx.font = '83px "platefont", sans-serif';
@@ -420,7 +471,7 @@ async function drawLicensePlate(code, land, preserveFeedback = false) {
 
 window.addEventListener("resize", function () {
   if (currentPlate && currentPlate.code && currentPlate.land) {
-    drawLicensePlate(currentPlate.code, currentPlate.land, true);
+    drawLicensePlate(currentPlate.code, currentPlate.land, true, currentPlate.isExPlate);
   }
 });
 

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KFZ-Kennzeichen Trainer Settings</title>
+    <link rel="stylesheet" href="settings.css">
+    <link rel="shortcut icon" href="../../images/icons/pages/kfzhomepage.png"/>
+</head>
+<body>
+    <header>
+      <div class="titleMobileDiv">
+        <div class="brdLogoMobile">
+          <img src="../../images/brdlogo.png" alt="Bundesrepublik Deutschland Logo">
+        </div>
+        <div class="titleMobile">
+          <h1 style="color: #666666">Deutschlands</h1>
+          <h1 style="color: #ff0000">KFZ-Kennzeichen</h1>
+          <h1 style="color: #ffcc00">Einstellungen</h1>
+        </div>
+      </div>
+
+      <a href="../../index.html" class="home-link" aria-label="Startseite">
+        <img src="../../images/icons/whitehouse.png" id="house" width="40" height="40" alt="Home">
+      </a>
+    </header>
+
+    <main>
+      <div class="titleDesktopDiv">
+        <div class="titleDesktop">
+          <h1 style="color: #666666">Deutschlands</h1>
+          <h1 style="color: #ff0000">&emsp;&nbsp;KFZ-Kennzeichen</h1>
+          <h1 style="color: #ffcc00; white-space: nowrap;">&emsp;&emsp;&nbsp;Einstellungen</h1>
+        </div>
+
+        <div class="brdLogoContainerDesktop">
+          <img src="../../images/brdlogo.png" alt="Bundesrepublik Deutschland Logo">
+        </div>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-item">
+          <span class="setting-title">Landesregierung KFZ-Kennzeichen aktivieren</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-lr-plates">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <span class="setting-title">Unterscheidungszeichen des Bundes aktivieren</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-ex-plates">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </main>
+
+    <script src="settings.js"></script>
+</body>
+</html>

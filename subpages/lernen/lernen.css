@@ -382,3 +382,16 @@ a {
     margin-top: 12px;
   }
 }
+
+.container a {
+  display: inline-block;
+}
+
+#house {
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.container a:hover #house {
+  transform: scale(1.1);
+}

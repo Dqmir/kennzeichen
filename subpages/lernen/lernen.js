@@ -1,6 +1,51 @@
 /* Javascript code for the learning module of the application
    Relies on `licensePlates` (from licensePlates.js) and `KFZ_REGEX_TABLE` (from kfzRegexTable.js) */
 
+const SETTINGS_STORAGE_KEY = 'kfzTrainerSettings';
+
+function getActiveLicensePlates() {
+  let includeLr = false;
+  let includeEx = false;
+  try {
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      includeLr = Boolean(parsed.includeLrPlates);
+      includeEx = Boolean(parsed.includeExPlates);
+    }
+  } catch (error) {
+    console.warn('Could not read settings from localStorage:', error);
+  }
+
+  const active = [...licensePlates];
+
+  if (
+    includeLr &&
+    typeof lrlicensePlates !== 'undefined' &&
+    Array.isArray(lrlicensePlates)
+  ) {
+    const taggedLrPlates = lrlicensePlates.map((plate) => ({
+      ...plate,
+      isLrPlate: true,
+    }));
+    active.push(...taggedLrPlates);
+  }
+
+  if (
+    includeEx &&
+    typeof exlicensePlates !== 'undefined' &&
+    Array.isArray(exlicensePlates)
+  ) {
+    const taggedExPlates = exlicensePlates.map((plate) => ({
+      ...plate,
+      isExPlate: true,
+    }));
+    active.push(...taggedExPlates);
+  }
+
+  return active;
+}
+
 let fontsLoaded = false;
 
 const loadCustomFont = async () => {
@@ -22,7 +67,6 @@ let canvasWidth = 1000;
 let imgWidth = 360;
 let imgHeight = 60;
 let gap = 30;
-let BATCH_SIZE = 8;
 
 let codeFontsize = 53;
 let codeOffsetX = 90;
@@ -48,8 +92,6 @@ function valueReassignment() {
     imgHeight = 40;
     gap = 14;
 
-    BATCH_SIZE = 10;
-
     codeFontsize = 24;
     codeOffsetX = 35;
     codeOffsetY = 27;
@@ -64,14 +106,11 @@ function valueReassignment() {
     combinedOffsetY = 28;
     line1OffsetY = 25;
     line2OffsetY = 37;
-
   } else if (width > 500 && width < 1024) {
     canvasWidth = Math.min(width - 32, 450);
     imgWidth = 90;
     imgHeight = 44;
     gap = 16;
-
-    BATCH_SIZE = 10;
 
     codeFontsize = 28;
     codeOffsetX = 42;
@@ -87,14 +126,11 @@ function valueReassignment() {
     combinedOffsetY = 31;
     line1OffsetY = 27;
     line2OffsetY = 39;
-
   } else if (width >= 1024 && width <= 1536) {
     canvasWidth = 1000;
     imgWidth = 300;
     imgHeight = 50;
     gap = 30;
-
-    BATCH_SIZE = 7;
 
     codeFontsize = 43;
     codeOffsetX = 73;
@@ -110,14 +146,11 @@ function valueReassignment() {
     kreislandFontsize = 12;
     line1OffsetY = 34;
     line2OffsetY = 48;
-
   } else {
     canvasWidth = 1000;
     imgWidth = 360;
     imgHeight = 60;
     gap = 30;
-
-    BATCH_SIZE = 8;
 
     codeFontsize = 53;
     codeOffsetX = 90;
@@ -138,7 +171,7 @@ function valueReassignment() {
 
 valueReassignment();
 
-// Normalizes German umlauts & ß for forgiving live substring typing (e.g. "bobl" / "boebl" -> "böblingen")
+// Normalizes German umlauts & ß for forgiving live substring typing
 function normalizeGermanText(str) {
   return String(str || '')
     .toLowerCase()
@@ -151,7 +184,6 @@ function normalizeGermanText(str) {
     .replace(/ue/g, 'u');
 }
 
-// Regex validation helpers supporting both lexical const/let KFZ_REGEX_TABLE and window.KFZ_REGEX_TABLE
 function getKfzRegexTable() {
   if (typeof KFZ_REGEX_TABLE === 'object' && KFZ_REGEX_TABLE !== null) {
     return KFZ_REGEX_TABLE;
@@ -203,12 +235,10 @@ function matchesOrtFilter(rawInput, plate) {
     return true;
   }
 
-  // 1. Exact/alias match against KFZ_REGEX_TABLE
   if (isCityGuessValid(cleanInput, plate)) {
     return true;
   }
 
-  // 2. Dynamic live-typing match (supports ä/ö/ü, ae/oe/ue, and a/o/u)
   const lowerInput = cleanInput.toLowerCase();
   const normalizedInput = normalizeGermanText(cleanInput);
 
@@ -237,72 +267,41 @@ async function loadImage(src) {
       imageCache[src] = img;
       resolve(img);
     };
+    img.onerror = () => {
+      resolve(null);
+    };
   });
 }
 
-let drawQueue = [];
-let drawTimeout;
-const BATCH_DELAY = 50;
-
-async function drawLicensePlateBatch(ctx, batch) {
-  for (const { code, land, kreis, city, x, y, width, height } of batch) {
-    await drawLicensePlate(ctx, code, land, kreis, city, x, y, width, height);
-  }
-}
-
-async function processBatches(ctx) {
-  while (drawQueue.length > 0) {
-    const firstBatch = drawQueue.splice(0, BATCH_SIZE);
-    const secondBatch = drawQueue.splice(BATCH_SIZE, BATCH_SIZE + 4);
-
-    const firstBatchPromise = drawLicensePlateBatch(ctx, firstBatch);
-    const secondBatchPromise = secondBatch.length > 0
-      ? drawLicensePlateBatch(ctx, secondBatch)
-      : Promise.resolve();
-
-    await Promise.all([firstBatchPromise, secondBatchPromise]);
-
-    if (drawQueue.length > 0) {
-      await new Promise(resolve => setTimeout(resolve, BATCH_DELAY));
-    }
-  }
-}
-
-function scheduleDraw(ctx, data) {
-  drawQueue.push(data);
-  if (!drawTimeout) {
-    drawTimeout = setTimeout(() => {
-      processBatches(ctx).finally(() => {
-        drawTimeout = null;
-      });
-    }, 0);
-  }
-}
-
-// Draws a specific license plate (or code-only on mobile) on the canvas
-async function drawLicensePlate(ctx, code, land, kreis, city, x, y, width, height) {
-  await loadCustomFont();
-
-  const isMobile = window.innerWidth < 1024;
-
-  ctx.clearRect(x, y, canvasWidth, height + gap);
-
-  if (!isMobile) {
-    const img = await loadImage('../../images/plates/' + land + '.png');
+// Draws a single plate row onto the viewport canvas
+function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
+  if (!isMobile && img) {
     ctx.drawImage(img, x, y, width, height);
   }
 
   ctx.font = `${codeFontsize}px "platefont"`;
   ctx.fillStyle = isMobile ? 'white' : 'black';
   ctx.textAlign = 'center';
-  ctx.fillText(code, x + codeOffsetX, y + codeOffsetY);
+  ctx.fillText(plate.code, x + codeOffsetX, y + codeOffsetY);
 
   ctx.textAlign = 'left';
+
+  if (plate.isLrPlate || plate.isExPlate) {
+    ctx.font = `${cityFontsize}px "searchbarfont"`;
+    ctx.fillStyle = 'white';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(plate.city, x + infoOffsetX, y + height / 2);
+    ctx.textBaseline = 'alphabetic';
+    return;
+  }
+
+  const kreis = plate.kreis || '';
+  const land = plate.land || '';
 
   if (kreis.length <= maxLineLength) {
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
-    ctx.fillText(city, x + infoOffsetX, y + cityOffsetY);
+    ctx.fillText(plate.city, x + infoOffsetX, y + cityOffsetY);
 
     if (kreis.length + land.length <= maxLineLength) {
       ctx.fillStyle = '#cccccc';
@@ -327,76 +326,97 @@ async function drawLicensePlate(ctx, code, land, kreis, city, x, y, width, heigh
 
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
-    ctx.fillText(city, x + infoOffsetX, y + cityOffsetY);
+    ctx.fillText(plate.city, x + infoOffsetX, y + cityOffsetY);
 
     ctx.font = `${kreislandFontsize}px "searchbarfont"`;
     ctx.fillStyle = '#cccccc';
     ctx.fillText(line1, x + infoOffsetX, y + line1OffsetY);
-    ctx.fillText(line2 + ', ' + land, x + infoOffsetX, y + line2OffsetY);
+    ctx.fillText(line2 + (land ? ', ' + land : ''), x + infoOffsetX, y + line2OffsetY);
   }
 }
 
-function createObserver(ctx, imgWidth, imgHeight, gap) {
-  const tableRoot = document.getElementById('table');
+// Virtual scrolling state so canvas height never exceeds browser limits
+let currentFilteredPlates = [];
+let renderToken = 0;
 
-  const options = {
-    root: tableRoot,
-    rootMargin: '100px 0px',
-    threshold: 0.01
-  };
-
-  return new IntersectionObserver((entries, observer) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const { code, land, kreis, city, index } = entry.target.dataset;
-        const x = 0;
-        const y = index * (imgHeight + gap);
-
-        scheduleDraw(ctx, { code, land, kreis, city, x, y, width: imgWidth, height: imgHeight });
-        observer.unobserve(entry.target);
-      }
-    });
-  }, options);
-}
-
-function generateFilteredLicensePlates(filteredPlates) {
+async function renderVisiblePlates() {
+  const token = ++renderToken;
+  const tableEl = document.getElementById('table');
   const canvas = document.getElementById('license-plate-canvas');
-  const ctx = canvas.getContext('2d');
+  if (!tableEl || !canvas) return;
 
-  canvas.width = canvasWidth;
-  const bottomPadding = 12;
-  const totalHeight = filteredPlates.length > 0
-    ? filteredPlates.length * (imgHeight + gap) - gap + bottomPadding
-    : 0;
-  canvas.height = totalHeight;
+  const viewportHeight = Math.max(tableEl.clientHeight || 600, 100);
+  if (canvas.width !== canvasWidth) canvas.width = canvasWidth;
+  if (canvas.height !== viewportHeight) canvas.height = viewportHeight;
+
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (currentFilteredPlates.length === 0) return;
+
+  await loadCustomFont();
+  if (token !== renderToken) return;
+
+  const rowStride = imgHeight + gap;
+  const scrollTop = tableEl.scrollTop;
+  const startIndex = Math.max(0, Math.floor(scrollTop / rowStride));
+  const endIndex = Math.min(
+    currentFilteredPlates.length - 1,
+    Math.ceil((scrollTop + viewportHeight) / rowStride)
+  );
+
+  const isMobile = window.innerWidth < 1024;
+  const visibleSlice = currentFilteredPlates.slice(startIndex, endIndex + 1);
+
+  // Preload plate images for visible rows in parallel
+  const loadedImages = isMobile
+    ? visibleSlice.map(() => null)
+    : await Promise.all(
+        visibleSlice.map((p) => {
+          if (p.isExPlate) {
+            return loadImage('../../images/template.png');
+          }
+          return p.land
+            ? loadImage('../../images/plates/' + p.land + '.png')
+            : Promise.resolve(null);
+        })
+      );
+
+  if (token !== renderToken) return;
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawQueue = [];
 
-  const parent = canvas.parentElement;
-  parent.style.height = `${totalHeight}px`;
-  Array.from(parent.getElementsByTagName('div')).forEach(div => parent.removeChild(div));
-
-  const observer = createObserver(ctx, imgWidth, imgHeight, gap);
-
-  filteredPlates.forEach((plate, index) => {
-    const div = document.createElement('div');
-    div.style.position = 'absolute';
-    div.style.top = `${index * (imgHeight + gap)}px`;
-    div.style.width = '100%';
-    div.style.height = `${imgHeight}px`;
-    div.dataset.code = plate.code;
-    div.dataset.land = plate.land;
-    div.dataset.kreis = plate.kreis;
-    div.dataset.city = plate.city;
-    div.dataset.index = index;
-
-    parent.appendChild(div);
-    observer.observe(div);
+  visibleSlice.forEach((plate, offset) => {
+    const absoluteIndex = startIndex + offset;
+    const y = absoluteIndex * rowStride - scrollTop;
+    drawPlateRow(ctx, plate, loadedImages[offset], 0, y, imgWidth, imgHeight, isMobile);
   });
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+function generateFilteredLicensePlates(filteredPlates) {
+  currentFilteredPlates = filteredPlates;
+
+  const canvas = document.getElementById('license-plate-canvas');
+  const parent = canvas.parentElement;
+
+  const bottomPadding = 12;
+  const totalHeight =
+    filteredPlates.length > 0
+      ? filteredPlates.length * (imgHeight + gap) - gap + bottomPadding
+      : 0;
+
+  parent.style.position = 'relative';
+  parent.style.height = `${totalHeight}px`;
+
+  // Keep canvas pinned to the visible scroll viewport instead of stretching to 70,000px
+  canvas.style.position = 'sticky';
+  canvas.style.top = '0px';
+  canvas.style.display = 'block';
+
+  renderVisiblePlates();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
   if (!getKfzRegexTable()) {
     console.warn('KFZ_REGEX_TABLE was not found; using dynamic text search only.');
   }
@@ -407,7 +427,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const tableEl = document.getElementById('table');
 
-const applyFilters = () => {
+  let scrollScheduled = false;
+  tableEl.addEventListener('scroll', () => {
+    if (!scrollScheduled) {
+      scrollScheduled = true;
+      requestAnimationFrame(() => {
+        scrollScheduled = false;
+        renderVisiblePlates();
+      });
+    }
+  });
+
+  const applyFilters = () => {
     const isMobile = window.innerWidth < 1024;
 
     if (isMobile) {
@@ -419,11 +450,11 @@ const applyFilters = () => {
     }
 
     const trimmedCode = codeFilter.trim().toLowerCase();
+    const activePlates = getActiveLicensePlates();
 
-    const filteredPlates = licensePlates.filter(plate => {
+    const filteredPlates = activePlates.filter((plate) => {
       const matchesCode =
-        trimmedCode === '' ||
-        plate.code.toLowerCase().startsWith(trimmedCode);
+        trimmedCode === '' || plate.code.toLowerCase().startsWith(trimmedCode);
 
       const matchesCity = matchesOrtFilter(cityFilter, plate);
 
@@ -433,13 +464,19 @@ const applyFilters = () => {
       return matchesCode && matchesCity && matchesRegion;
     });
 
-    generateFilteredLicensePlates(filteredPlates);
     tableEl.scrollTop = 0;
+    generateFilteredLicensePlates(filteredPlates);
   };
 
   window.addEventListener('resize', () => {
     valueReassignment();
     applyFilters();
+  });
+
+  window.addEventListener('storage', (event) => {
+    if (event.key === SETTINGS_STORAGE_KEY) {
+      applyFilters();
+    }
   });
 
   applyFilters();

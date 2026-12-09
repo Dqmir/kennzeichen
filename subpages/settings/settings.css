@@ -1,0 +1,337 @@
+/* General Settings */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'platefont';
+}
+
+@font-face {
+  font-family: 'platefont';
+  src: url('../../fonts/EuroPlate.ttf') format('truetype');
+}
+
+body {
+  background-color: #181818;
+  color: #ffffff;
+  transition: background-color 0.5s;
+}
+
+/* Back Home Button */
+.home-link {
+  position: absolute;
+  top: 3%;
+  right: 3%;
+  z-index: 1000;
+  display: inline-block;
+}
+
+#house {
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.home-link:hover #house {
+  transform: scale(1.12);
+}
+
+/* Minimal Settings List */
+.settings-list {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+
+.setting-title {
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 15px;
+  color: #ffffff;
+  user-select: none;
+  cursor: default;
+}
+
+/* Toggle Switch */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 54px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #555555;
+  border-radius: 30px;
+  transition: background-color 0.25s;
+}
+
+.slider::before {
+  position: absolute;
+  content: "";
+  height: 22px;
+  width: 22px;
+  left: 4px;
+  bottom: 4px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  transition: transform 0.25s;
+}
+
+.switch input:checked + .slider {
+  background-color: #ffffff;
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(24px);
+  background-color: #000000;
+}
+
+/* Large Desktop (>= 1536px) */
+@media (min-width: 1536px) {
+  div.titleMobileDiv {
+    display: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  main {
+    width: 100%;
+    max-width: 2048px;
+    margin-top: 90px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 240px;
+  }
+
+  .titleDesktopDiv {
+    position: relative;
+    margin-top: 200px;
+    width: 500px;
+  }
+
+  .titleDesktop {
+    position: relative;
+    z-index: 1;
+    font-size: 28px;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 320px;
+    height: 386px;
+    position: absolute;
+    top: -80px;
+    left: 60px;
+    opacity: 0.4;
+    z-index: 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .settings-list {
+    margin: 200px 0 0 0;
+  }
+}
+
+/* Standard Desktop (1024px - 1536px) */
+@media (min-width: 1024px) and (max-width: 1536px) {
+  div.titleMobileDiv {
+    display: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  main {
+    width: 100%;
+    max-width: 1536px;
+    margin-top: 90px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 140px;
+  }
+
+  .titleDesktopDiv {
+    position: relative;
+    margin-top: 120px;
+    width: 400px;
+  }
+
+  .titleDesktop {
+    position: relative;
+    z-index: 1;
+    font-size: 22px;
+  }
+
+  .brdLogoContainerDesktop img {
+    width: 250px;
+    height: 303px;
+    position: absolute;
+    top: -70px;
+    left: 60px;
+    opacity: 0.4;
+    z-index: 0;
+    transform: rotate(45deg);
+    pointer-events: none;
+  }
+
+  .settings-list {
+    margin: 120px 0 0 0;
+  }
+}
+
+/* Tablet (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  div.titleMobileDiv {
+    display: none;
+  }
+
+  main {
+    width: 100%;
+    max-width: 1024px;
+    margin-top: 30px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 80px;
+  }
+
+  .titleDesktopDiv {
+    position: relative;
+    margin-top: 120px;
+    width: 300px;
+  }
+
+  .titleDesktop {
+    position: relative;
+    z-index: 1;
+  }
+
+  .brdLogoContainerDesktop img {
+    position: absolute;
+    width: 200px;
+    height: 243px;
+    opacity: 0.4;
+    top: -60px;
+    left: 40px;
+    transform: rotate(45deg);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .settings-list {
+    margin: 120px 0 0 0;
+    max-width: 340px;
+  }
+}
+
+/* Mobile (<= 768px) */
+@media (max-width: 768px) {
+  header {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  header div.titleMobileDiv {
+    width: 260px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  header div.titleMobile {
+    width: 195px;
+    margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  header div.titleMobile h1 {
+    font-size: 23px;
+  }
+
+  header div.brdLogoMobile {
+    width: 55px;
+    height: 60px;
+    margin-bottom: 10px;
+  }
+
+  header div.brdLogoMobile img {
+    width: 100%;
+  }
+
+  main {
+    width: 100%;
+    display: flex;
+    flex-flow: column nowrap;
+    align-items: center;
+    row-gap: 20px;
+  }
+
+  .titleDesktopDiv {
+    display: none;
+  }
+
+  .settings-list {
+    margin: 40px auto 0 auto;
+  }
+
+  .setting-title {
+    font-family: Arial, sans-serif;
+    font-weight: bold;
+    font-size: 13px;
+    color: #ffffff;
+    user-select: none;
+    cursor: default;
+  }
+}

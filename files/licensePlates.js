@@ -715,3 +715,28 @@ const licensePlates = [
     { code: 'ZW', city: 'Zweibrücken', kreis: 'Stadt Zweibrücken, Landkreis Südwestpfalz', land: 'Rheinland-Pfalz'},
     { code: 'ZZ', city: 'Zeitz', kreis: 'Burgenlandkreis', land: 'Sachsen-Anhalt'},
   ];
+
+  const lrlicensePlates = [
+    { code: 'BBL', city: 'Landesregierung Brandenburg', kreis: '', land: 'Brandenburg'},
+    { code: 'BWL', city: 'Landesregierung Baden-Württemberg', kreis: '', land: 'Baden-Württemberg'},
+    { code: 'BYL', city: 'Landesregierung Bayern', kreis: '', land: 'Bayern'},
+    { code: 'HEL', city: 'Landesregierung Hessen', kreis: '', land: 'Hessen'},
+    { code: 'LSA', city: 'Landesregierung Sachsen-Anhalt', kreis: '', land: 'Sachsen-Anhalt'},
+    { code: 'LSN', city: 'Landesregierung Sachsen', kreis: '', land: 'Sachsen'},
+    { code: 'MVL', city: 'Landesregierung Mecklenburg-Vorpommern', kreis: '', land: 'Mecklenburg-Vorpommern'},
+    { code: 'NL', city: 'Landesregierung Niedersachsen', kreis: '', land: 'Niedersachsen'},
+    { code: 'NRW', city: 'Landesregierung Nordrhein-Westfalen', kreis: '', land: 'Nordrhein-Westfalen'},
+    { code: 'RPL', city: 'Landesregierung Rheinland-Pfalz', kreis: '', land: 'Rheinland-Pfalz'},
+    { code: 'SAL', city: 'Landesregierung Saarland', kreis: '', land: 'Saarland'},
+    { code: 'SH', city: 'Landesregierung Schleswig-Holstein', kreis: '', land: 'Schleswig-Holstein'},
+    { code: 'THL', city: 'Landesregierung Thüringen', kreis: '', land: 'Thüringen'},
+];
+
+const exlicensePlates = [
+    { code: 'BD', city: 'Dienstfahrzeuge des Bundestages', kreis: '', land: ''},
+    { code: 'BP', city: 'Bundespolizei', kreis: '', land: ''},
+    { code: 'BW', city: 'Bundeswasser und Schifffahrtsverwaltung', kreis: '', land: ''},
+    { code: 'THW', city: 'Technisches Hilfswerk', kreis: '', land: ''},
+    { code: 'X', city: 'NATO', kreis: '', land: ''},
+    { code: 'Y', city: 'Bundeswehr', kreis: '', land: ''},
+];

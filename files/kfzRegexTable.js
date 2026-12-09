@@ -730,7 +730,7 @@ window.KFZ_REGEX_TABLE = {
   MVL: /^(?:landesregierung[\s.,\/()-]*)?(?:mecklenburg[\s.,\/()-]*(?:vorpommern[\s.,\/()-]*)?)(?:landesregierung[\s.,\/()-]*)?$/i,
   NL: /^(?:landesregierung[\s.,\/()-]*)?(?:niedersachsen[\s.,\/()-]*)(?:landesregierung[\s.,\/()-]*)?$/i,
   NRW: /^(?:landesregierung[\s.,\/()-]*)?(?:nord[\s.,\/()-]*rhein[\s.,\/()-]*(?:westfalen[\s.,\/()-]*)?)(?:landesregierung[\s.,\/()-]*)?$/i,
-  RPL: /^(?:landesregierung[\s.,\/()-]*)?(?:rhein[\s.,\/()-]*pfalz[\s.,\/()-]*)(?:landesregierung[\s.,\/()-]*)?$/i,
+  RPL: /^(?:landesregierung[\s.,\/()-]*)?(?:rheinland[\s.,\/()-]*pfalz[\s.,\/()-]*)(?:landesregierung[\s.,\/()-]*)?$/i,
   SAL: /^(?:landesregierung[\s.,\/()-]*)?(?:saarland[\s.,\/()-]*)(?:landesregierung[\s.,\/()-]*)?$/i,
   SH: /^(?:landesregierung[\s.,\/()-]*)?(?:schleswig[\s.,\/()-]*holstein[\s.,\/()-]*)(?:landesregierung[\s.,\/()-]*)?$/i,
   THL: /^(?:landesregierung[\s.,\/()-]*)?(?:th(?:ü|ue?)ringen[\s.,\/()-]*)(?:landesregierung[\s.,\/()-]*)?$/i,

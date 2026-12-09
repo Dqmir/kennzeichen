@@ -223,7 +223,7 @@ function renderStateScoreBadges() {
     }
 
     const centeredLeft = img.offsetLeft + img.clientWidth / 2;
-    const bottomTop = img.offsetTop - 20;
+    const bottomTop = img.offsetTop - 40;
     allStatesBadge.style.left = `${centeredLeft}px`;
     allStatesBadge.style.top = `${bottomTop}px`;
     allStatesBadge.style.transform = "translateX(-50%)";
