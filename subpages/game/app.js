@@ -474,8 +474,7 @@ async function drawLicensePlate(code, land, preserveFeedback = false, plateMeta 
         ctx.font = `bold 112px "${activeFont}", sans-serif`;
         ctx.textAlign = "center";
         if (isHsPlate) {
-          ctx.fillText(code, 250, 72);
-          ctx.fillText("-AA 123", 250, 152);
+          ctx.fillText(code, 250, 115);
         } else {
           ctx.fillText(code, 275, 110);
         }
