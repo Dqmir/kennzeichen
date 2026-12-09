@@ -1,14 +1,8 @@
-/* Block of functions to handle the rezising of the window and applying the
-correct map image to the desired scale */
-
 // Initial definitions, setting mapImage2 as default (75%)
-// this might be updated in the future to make way for more percentages
-
 let mapImage = document.getElementById("mapImage1");
 const areas = document.querySelectorAll("area");
 
 // Simple if function to detect the width and update the id of the map image
-
 function updateMapImage() {
   const width = window.innerWidth;
 
@@ -27,40 +21,82 @@ function updateMapImage() {
   requestAnimationFrame(renderStateScoreBadges);
 }
 
-// Best scores widget
+// Font loader
+const loadCustomFont = async () => {
+  const font = new FontFace("platefont", "url(fonts/EuroPlate.ttf)");
+  await font.load();
+  document.fonts.add(font);
+};
 
-const SCORE_STORAGE_KEY = "kfzBestScores";
+// Re-render badges as soon as any map image finishes loading
+document.querySelectorAll("#mapImage1, #mapImage2, #mapImage3, #mapImage4").forEach((img) => {
+  img.addEventListener("load", renderStateScoreBadges);
+});
+
+// Initial call to the function
+updateMapImage();
+window.addEventListener("load", renderStateScoreBadges);
+
+// Event listeners for the position and click of the cursor
+window.addEventListener("resize", () => {
+  updateMapImage();
+  renderStateScoreBadges();
+});
+
+window.addEventListener("pageshow", renderStateScoreBadges);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    renderStateScoreBadges();
+  }
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key === KFZ_SETTINGS_KEY || event.key === KFZ_SCORES_KEY) {
+    renderStateScoreBadges();
+  }
+});
+
+areas.forEach((area) => {
+  area.addEventListener("mouseover", function () {
+    mapImage.src = area.getAttribute("data-hover");
+  });
+
+  area.addEventListener("mouseout", function () {
+    mapImage.src = "images/maps/de.png";
+  });
+
+  area.addEventListener("click", function (event) {
+    event.preventDefault();
+    window.location.href = area.href;
+  });
+});
+
+// Function to open the subpage
+function openSubpage(area) {
+  window.location.href = "subpages/game/deutschland.html?area=" + encodeURIComponent(area);
+}
+
+// Best scores widget
 const ALL_STATES_REGION_KEY = "Deutschland";
 const ALL_STATES_LABEL = "Alle Bundesländer";
 
-function loadBestScores() {
-  try {
-    const raw = localStorage.getItem(SCORE_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch (error) {
-    return {};
-  }
-}
-
-// Colouring of the widgets from red to green
-
+// Colouring of the badges from red to green
 function getScoreBadgeColor(percentage, saturation = 100, lightness = 50) {
   const bounded = Math.min(100, Math.max(0, percentage));
   const hue = Math.round((bounded / 100) * 120);
   return `hsl(${hue}, ${saturation}%, ${lightness}%)`;
 }
 
-function createScoreBadgeElement(
-  labelText,
-  stateName,
-  record,
-  includeLabelPrefix = false,
-) {
+// Initialization of the badges
+function createScoreBadgeElement(labelText, stateName, record, includeLabelPrefix = false) {
   const badge = document.createElement("button");
   badge.type = "button";
+  badge.dataset.stateName = stateName;
+
   badge.className = includeLabelPrefix
     ? "state-score-badge all-states-score-badge"
     : "state-score-badge";
+
   badge.title = record
     ? `${labelText}: ${record.bestPercentage.toFixed(1)}% (${record.bestPoints}/${record.bestTotal})`
     : `${labelText}: Noch kein Score`;
@@ -80,23 +116,44 @@ function createScoreBadgeElement(
     badge.style.borderColor = "rgba(255, 255, 255, 0.35)";
   }
 
-  badge.addEventListener("click", (event) => {
+  badge.style.pointerEvents = "auto";
+  badge.style.cursor = "pointer";
+  badge.style.zIndex = "25";
+
+  const goToState = (event) => {
     event.preventDefault();
     event.stopPropagation();
-    openSubpage(stateName);
-  });
+    if (stateName) {
+      openSubpage(stateName);
+    }
+  };
+
+  badge.addEventListener("pointerdown", goToState);
+  badge.addEventListener("click", goToState);
 
   return badge;
 }
 
-// Bundesland checker
-
+// Bundesland checker: extract exact ?area= parameter first so keys match app.js 1:1
 function extractAreaStateName(areaEl) {
+  const hrefAttr = areaEl.getAttribute("href") || "";
+  if (hrefAttr.includes("area=")) {
+    try {
+      const url = new URL(hrefAttr, window.location.href);
+      const areaParam = url.searchParams.get("area");
+      if (areaParam) return decodeURIComponent(areaParam).trim();
+    } catch (e) {
+      const matchHref = hrefAttr.match(/[?&]area=([^&#]+)/);
+      if (matchHref) return decodeURIComponent(matchHref[1]).trim();
+    }
+  }
+
   const onclickAttr = areaEl.getAttribute("onclick") || "";
   const match = onclickAttr.match(/openSubpage\(['"]([^'"]+)['"]\)/);
   if (match) {
-    return match[1];
+    return match[1].trim();
   }
+
   const alt = (areaEl.getAttribute("alt") || "").trim();
   if (alt === "Hansestadt Bremen") return "Bremen";
   if (alt === "Hansestadt Hamburg") return "Hamburg";
@@ -104,7 +161,6 @@ function extractAreaStateName(areaEl) {
 }
 
 // Function to calculate where is the center of each Bundesland
-
 function computeStateCenters(mapContainer) {
   const statePoints = new Map();
   const areaEls = mapContainer.querySelectorAll("area[coords]");
@@ -147,19 +203,17 @@ function computeStateCenters(mapContainer) {
 }
 
 // Score Badge render function
-
 function renderStateScoreBadges() {
-  const scores = loadBestScores();
   const mapContainers = document.querySelectorAll(
     "#bundeslaendermap100, #bundeslaendermap75, #bundeslaendermap60, #bundeslaendermap45",
   );
 
   mapContainers.forEach((container) => {
     const img = container.querySelector("img");
-    if (!img) return;
+    if (!img || img.clientWidth === 0) return;
 
-    // Ensure container is positioned for absolute badges
-    container.style.position = "relative";
+    img.style.position = "relative";
+    img.style.zIndex = "1";
 
     let overlay = container.querySelector(".state-score-badges");
     if (!overlay) {
@@ -167,11 +221,16 @@ function renderStateScoreBadges() {
       overlay.className = "state-score-badges";
       container.appendChild(overlay);
     }
+    overlay.style.position = "absolute";
+    overlay.style.inset = "0";
+    overlay.style.pointerEvents = "none";
+    overlay.style.zIndex = "20";
+
     overlay.innerHTML = "";
 
     const centers = computeStateCenters(container);
     centers.forEach((center) => {
-      const record = scores[center.stateName];
+      const record = getBestScoreForRegion(center.stateName);
       const badge = createScoreBadgeElement(
         center.stateName,
         center.stateName,
@@ -179,14 +238,12 @@ function renderStateScoreBadges() {
         false,
       );
 
-      // Position relative to the map image inside the container
-
       const BADGE_OFFSETS = {
-        Brandenburg: { dx: 40, dy: 45 }, // negative dy moves north (up)
+        Brandenburg: { dx: 40, dy: 45 },
       };
 
       const offset = BADGE_OFFSETS[center.stateName] || { dx: 0, dy: 0 };
-      const scale = img.clientWidth / 531; // 531 is the 100% map width
+      const scale = img.clientWidth / 531;
       const offsetLeft = img.offsetLeft + center.x + offset.dx * scale;
       const offsetTop = img.offsetTop + center.y + offset.dy * scale;
       badge.style.left = `${offsetLeft}px`;
@@ -207,7 +264,8 @@ function renderStateScoreBadges() {
       overlay.appendChild(badge);
     });
 
-    const allStatesRecord = scores[ALL_STATES_REGION_KEY];
+    // Record saving and storing for Deutschland
+    const allStatesRecord = getBestScoreForRegion(ALL_STATES_REGION_KEY);
     const allStatesBadge = createScoreBadgeElement(
       ALL_STATES_LABEL,
       ALL_STATES_REGION_KEY,
@@ -215,7 +273,6 @@ function renderStateScoreBadges() {
       true,
     );
 
-    // Customize ONLY the "Alle Bundesländer" badge text here:
     if (allStatesRecord) {
       allStatesBadge.textContent = `DEUTSCHLAND    ${allStatesRecord.bestPercentage.toFixed(1)}% (${allStatesRecord.bestPoints}/${allStatesRecord.bestTotal})`;
     } else {
@@ -233,34 +290,7 @@ function renderStateScoreBadges() {
   });
 }
 
-// Inital call to the function
-
-updateMapImage();
-
-// Event listeners for the position and click of the cursor
-
-window.addEventListener("resize", () => {
-  updateMapImage();
-  renderStateScoreBadges();
-});
-
-window.addEventListener("pageshow", renderStateScoreBadges);
-
-areas.forEach((area) => {
-  area.addEventListener("mouseover", function () {
-    mapImage.src = area.getAttribute("data-hover");
-  });
-
-  area.addEventListener("mouseout", function () {
-    mapImage.src = "images/maps/de.png";
-  });
-
-  area.addEventListener("click", function (event) {
-    event.preventDefault();
-    window.location.href = area.href;
-  });
-});
-
+// Call for the badges to be initialized
 let scoreBadgesVisible = true;
 
 function applyScoreBadgesVisibility() {
@@ -270,6 +300,7 @@ function applyScoreBadgesVisibility() {
   });
 }
 
+// Keyboard shortcut actions
 document.addEventListener("keydown", function (event) {
   const target = event.target;
   const isTyping =
@@ -293,19 +324,7 @@ document.addEventListener("keydown", function (event) {
   }
 });
 
-// Font loader
-
-const loadCustomFont = async () => {
-  const font = new FontFace("platefont", "url(fonts/EuroPlate.ttf)");
-  await font.load();
-  document.fonts.add(font);
-};
-
-//Quitar (hacer con enlace normal)
-function openSubpage(area) {
-  window.location.href = "subpages/game/deutschland.html?area=" + area;
-}
-
+// Function to reset the scores
 function resetAllScores() {
   const confirmed = window.confirm(
     "Alle gespeicherten Bestpunktzahlen wirklich zurücksetzen?",
@@ -314,11 +333,6 @@ function resetAllScores() {
     return;
   }
 
-  try {
-    localStorage.removeItem(SCORE_STORAGE_KEY);
-  } catch (error) {
-    console.warn("Could not clear best scores from localStorage:", error);
-  }
-
+  clearAllBestScores();
   renderStateScoreBadges();
 }

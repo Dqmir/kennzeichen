@@ -358,7 +358,7 @@ main a.settings:hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
+  z-index: 11;
 }
 
 .state-score-badge {
@@ -376,11 +376,12 @@ main a.settings:hover {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   transition: transform 0.15s ease;
   white-space: nowrap;
+  z-index: 11;
 }
 
 .state-score-badge:hover {
   transform: translate(-50%, -50%) scale(1.12);
-  z-index: 4;
+  z-index: 11;
 }
 
 .state-score-badges.badges-hidden,

@@ -6,12 +6,14 @@ const SETTINGS_STORAGE_KEY = 'kfzTrainerSettings';
 function getActiveLicensePlates() {
   let includeLr = false;
   let includeEx = false;
+  let includeHs = false;
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       includeLr = Boolean(parsed.includeLrPlates);
       includeEx = Boolean(parsed.includeExPlates);
+      includeHs = Boolean(parsed.includeHsPlates);
     }
   } catch (error) {
     console.warn('Could not read settings from localStorage:', error);
@@ -43,6 +45,24 @@ function getActiveLicensePlates() {
     active.push(...taggedExPlates);
   }
 
+  if (includeHs) {
+    const hsSource =
+      typeof hslicensePlates !== 'undefined' && Array.isArray(hslicensePlates)
+        ? hslicensePlates
+        : typeof historicalLicensePlates !== 'undefined' &&
+            Array.isArray(historicalLicensePlates)
+          ? historicalLicensePlates
+          : null;
+
+    if (hsSource) {
+      const taggedHsPlates = hsSource.map((plate) => ({
+        ...plate,
+        isHsPlate: true,
+      }));
+      active.push(...taggedHsPlates);
+    }
+  }
+
   return active;
 }
 
@@ -58,6 +78,10 @@ const loadCustomFont = async () => {
   const font2 = new FontFace('searchbarfont', 'url(../../fonts/searchbarfont.otf)');
   await font2.load();
   document.fonts.add(font2);
+
+  const font3 = new FontFace('dinfont', 'url(../../fonts/DINMittelschriftStd.otf)');
+  await font3.load();
+  document.fonts.add(font3);
 
   fontsLoaded = true;
 };
@@ -278,15 +302,18 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
   if (!isMobile && img) {
     ctx.drawImage(img, x, y, width, height);
   }
-
-  ctx.font = `${codeFontsize}px "platefont"`;
+  const activeFont = plate.isHsPlate ? 'dinfont' : 'platefont';
+  ctx.font = `${codeFontsize}px "${activeFont}"`;
   ctx.fillStyle = isMobile ? 'white' : 'black';
   ctx.textAlign = 'center';
   ctx.fillText(plate.code, x + codeOffsetX, y + codeOffsetY);
 
   ctx.textAlign = 'left';
 
-  if (plate.isLrPlate || plate.isExPlate) {
+  const kreis = (plate.kreis || '').trim();
+  const land = (plate.land || '').trim();
+
+  if (plate.isLrPlate || plate.isExPlate || (!kreis && !land)) {
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
     ctx.textBaseline = 'middle';
@@ -295,8 +322,16 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
     return;
   }
 
-  const kreis = plate.kreis || '';
-  const land = plate.land || '';
+  if (!kreis && land) {
+    // e.g. historical Landesregierung plate RWL (has land, no kreis)
+    ctx.font = `${cityFontsize}px "searchbarfont"`;
+    ctx.fillStyle = 'white';
+    ctx.fillText(plate.city, x + infoOffsetX, y + cityOffsetY);
+
+    ctx.fillStyle = '#cccccc';
+    ctx.fillText(land, x + infoOffsetX, y + combinedOffsetY);
+    return;
+  }
 
   if (kreis.length <= maxLineLength) {
     ctx.font = `${cityFontsize}px "searchbarfont"`;
@@ -373,6 +408,9 @@ async function renderVisiblePlates() {
     ? visibleSlice.map(() => null)
     : await Promise.all(
         visibleSlice.map((p) => {
+          if (p.isHsPlate) {
+            return loadImage('../../images/plates/historic.svg');
+          }
           if (p.isExPlate) {
             return loadImage('../../images/template.png');
           }

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KFZ Trainer Helper (Plate Inspector & Regex Tester)</title>
+  <link id="favicon" rel="icon" href="../../images/icons/pages/Deutschland.png" />
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1c2026;
+      --subcard: #14171c;
+      --border: #2e3440;
+      --text: #eceff4;
+      --muted: #9aa5b4;
+      --accent: #ffcc00;
+      --accent-blue: #4c8bf5;
+      --ok-bg: rgba(46, 204, 113, 0.14);
+      --ok-border: #2ecc71;
+      --ok-text: #6ee7a0;
+      --err-bg: rgba(231, 76, 60, 0.14);
+      --err-border: #e74c3c;
+      --err-text: #ff8a80;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status-banner {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .status-banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .status-banner.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+
+    .card.regex-card h2 {
+      color: var(--accent-blue);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    label.checkbox-label {
+      font-size: 0.85rem;
+      color: #ccc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: #121417;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .uppercase-input {
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .flex-input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    textarea {
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    button {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button.blue {
+      background: var(--accent-blue);
+      color: #fff;
+    }
+
+    button.green {
+      background: #2e7d32;
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #2b303b;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Game Preview Stage (mirrors deutschland.html DOM for app.js) */
+    .game-stage {
+      background: var(--subcard);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 20px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    #license-plate-canvas {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .guess-controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    #guess {
+      width: 240px;
+      max-width: 100%;
+    }
+
+    #result {
+      min-height: 22px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .meta-box,
+    .regex-box {
+      background: #121417;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .meta-box {
+      color: #b0bec5;
+    }
+
+    .regex-box {
+      color: #a3be8c;
+      margin-top: 6px;
+    }
+
+    .regex-grid {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .regex-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .result-item.accepted {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .result-item.rejected {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .accepted .badge {
+      background: var(--ok-border);
+      color: #0b2414;
+    }
+
+    .rejected .badge {
+      background: var(--err-border);
+      color: #fff;
+    }
+
+    .matched-regex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>KFZ Trainer Helper</h1>
+        <p>Combined Plate Inspector (<code>app.js</code>) &amp; Regex Table Tester (<code>KFZ_REGEX_TABLE</code>, <code>KFZ_HISTORIC_REGEX_TABLE</code> &amp; <code>KFZ_DESKTOP_BK_REGEX</code>)</p>
+      </div>
+      <div class="row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="sync-code-toggle" checked />
+          Sync code between Inspector &amp; Regex Tester
+        </label>
+      </div>
+    </div>
+
+    <div id="tableStatus" class="status-banner">Checking <code>kfzRegexTable.js</code> and <code>licensePlates.js</code>...</div>
+
+    <div class="main-grid">
+      <!-- LEFT COLUMN: Plate Inspector (uses real app.js) -->
+      <div class="card">
+        <h2>1. Plate Inspector (<code>app.js</code>)</h2>
+        <p class="subtitle">Loads plate graphics, fonts, flags, and feedback directly using <code>subpages/game/app.js</code>.</p>
+
+        <div class="row">
+          <input
+            type="text"
+            id="debug-code-input"
+            class="uppercase-input flex-input"
+            placeholder="Code eingeben (z.B. X, M, BWL, L, BP, BK)..."
+            autocomplete="off"
+          />
+          <button id="debug-load-btn" type="button">Laden</button>
+          <button id="debug-auto-submit-btn" type="button" class="secondary">Laden &amp; Lösen</button>
+        </div>
+
+        <div class="row">
+          <label class="checkbox-label"><input type="checkbox" id="debug-force-lr" checked /> lrlicensePlates</label>
+          <label class="checkbox-label"><input type="checkbox" id="debug-force-ex" checked /> exlicensePlates</label>
+          <label class="checkbox-label"><input type="checkbox" id="debug-force-hs" checked /> hslicensePlates</label>
+          <label class="checkbox-label"><input type="checkbox" id="debug-prefer-hs" /> Historisch bevorzugen (L, BP, HZ, NH, NW, ST)</label>
+        </div>
+
+        <div class="row">
+          <label class="checkbox-label" for="debug-bk-variant">BK-Variante (Desktop):</label>
+          <select id="debug-bk-variant" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+            <option value="Baden-Württemberg">Baden-Württemberg (Backnang)</option>
+            <option value="Sachsen-Anhalt">Sachsen-Anhalt (Börde Kreis)</option>
+          </select>
+        </div>
+
+        <div class="game-stage">
+          <div class="stats-bar">
+            <span id="points">0 / 0</span>
+            <span id="percentage">0.00%</span>
+          </div>
+
+          <div id="license-plate" style="display:none;"></div>
+          <canvas id="license-plate-canvas"></canvas>
+
+          <div class="guess-controls">
+            <input type="text" id="guess" placeholder="Ort / Kreis eingeben..." autocomplete="off" />
+            <button id="checkGuess" type="button" class="green">Einreichen</button>
+          </div>
+
+          <div id="result"></div>
+          <div id="image-container"></div>
+          <div id="button-container"></div>
+        </div>
+
+        <div id="debug-meta" class="meta-box">Bereit. Gib oben ein Kürzel ein.</div>
+      </div>
+
+      <!-- RIGHT COLUMN: Regex Table Tester -->
+      <div class="card regex-card">
+        <h2>2. Regex Table Tester</h2>
+        <p class="subtitle">Tests candidate answers against <code>KFZ_REGEX_TABLE</code>, <code>KFZ_HISTORIC_REGEX_TABLE</code> &amp; <code>KFZ_DESKTOP_BK_REGEX</code>.</p>
+
+        <div class="regex-grid">
+          <div>
+            <label class="field-label" for="plateCode">Plate Code</label>
+            <input type="text" id="plateCode" class="uppercase-input" placeholder="e.g. BK or L" autocomplete="off" />
+          </div>
+          <div>
+            <label class="field-label" for="testInputs">Test Options (one per line)</label>
+            <textarea
+              id="testInputs"
+              placeholder="Backnang&#10;Börde Kreis&#10;Leipzig&#10;Lahn"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="runTestBtn" type="button" class="blue">Test Options</button>
+          <button id="clearBtn" type="button" class="secondary">Clear</button>
+        </div>
+
+        <div id="outputSection" style="display: none;">
+          <div id="patternInfo"></div>
+          <div id="resultsList" class="results-list" style="margin-top: 12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paths relative to kennzeichen/files/helper/helper.html -->
+  <script src="../kfzRegexTable.js"></script>
+  <script src="../licensePlates.js"></script>
+  <script src="../scores.js"></script>
+  <script src="../../subpages/game/app.js"></script>
+
+  <script>
+    (function () {
+      const tableStatusEl = document.getElementById("tableStatus");
+      const syncCodeToggle = document.getElementById("sync-code-toggle");
+
+      // Plate Inspector elements
+      const codeInput = document.getElementById("debug-code-input");
+      const loadBtn = document.getElementById("debug-load-btn");
+      const autoSubmitBtn = document.getElementById("debug-auto-submit-btn");
+      const forceLrCheckbox = document.getElementById("debug-force-lr");
+      const forceExCheckbox = document.getElementById("debug-force-ex");
+      const forceHsCheckbox = document.getElementById("debug-force-hs");
+      const preferHsCheckbox = document.getElementById("debug-prefer-hs");
+      const bkVariantSelect = document.getElementById("debug-bk-variant");
+      const metaBox = document.getElementById("debug-meta");
+
+      // Regex Tester elements
+      const plateCodeInput = document.getElementById("plateCode");
+      const testInputsEl = document.getElementById("testInputs");
+      const runTestBtn = document.getElementById("runTestBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const outputSection = document.getElementById("outputSection");
+      const patternInfoEl = document.getElementById("patternInfo");
+      const resultsListEl = document.getElementById("resultsList");
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function updateTableStatus() {
+        const hasRegex =
+          typeof window.KFZ_REGEX_TABLE === "object" && window.KFZ_REGEX_TABLE !== null;
+        const hasHistoricRegex =
+          typeof window.KFZ_HISTORIC_REGEX_TABLE === "object" &&
+          window.KFZ_HISTORIC_REGEX_TABLE !== null;
+        const hasDesktopBkRegex =
+          typeof window.KFZ_DESKTOP_BK_REGEX === "object" &&
+          window.KFZ_DESKTOP_BK_REGEX !== null;
+        const hasPlates = typeof licensePlates !== "undefined" && Array.isArray(licensePlates);
+
+        if (hasRegex && hasPlates) {
+          const regexCount = Object.keys(window.KFZ_REGEX_TABLE).length;
+          const historicCount = hasHistoricRegex
+            ? Object.keys(window.KFZ_HISTORIC_REGEX_TABLE).length
+            : 0;
+          const desktopBkCount = hasDesktopBkRegex
+            ? Object.keys(window.KFZ_DESKTOP_BK_REGEX).length
+            : 0;
+          const lrCount = typeof lrlicensePlates !== "undefined" ? lrlicensePlates.length : 0;
+          const exCount = typeof exlicensePlates !== "undefined" ? exlicensePlates.length : 0;
+          const hsSource =
+            typeof hslicensePlates !== "undefined"
+              ? hslicensePlates
+              : typeof historicalLicensePlates !== "undefined"
+                ? historicalLicensePlates
+                : [];
+          tableStatusEl.className = "status-banner ok";
+          tableStatusEl.innerHTML =
+            `<strong>Ready:</strong> <code>KFZ_REGEX_TABLE</code> (${regexCount} entries)` +
+            (hasHistoricRegex ? ` + <code>KFZ_HISTORIC_REGEX_TABLE</code> (${historicCount} overrides)` : "") +
+            (hasDesktopBkRegex ? ` + <code>KFZ_DESKTOP_BK_REGEX</code> (${desktopBkCount} desktop BK rules)` : "") +
+            ` &amp; <code>licensePlates.js</code> (${licensePlates.length} standard, ${lrCount} LR, ${exCount} EX, ${hsSource.length} HS) loaded.`;
+        } else {
+          tableStatusEl.className = "status-banner err";
+          tableStatusEl.innerHTML =
+            `<strong>Error:</strong> Missing <code>../kfzRegexTable.js</code> or <code>../licensePlates.js</code>. Check file paths relative to <code>kennzeichen/files/helper/helper.html</code>.`;
+        }
+      }
+
+      function getAllTestPlates() {
+        const standardList = typeof licensePlates !== "undefined" ? [...licensePlates] : [];
+        const extraList = [];
+
+        if (forceLrCheckbox.checked && typeof lrlicensePlates !== "undefined") {
+          extraList.push(...lrlicensePlates.map((p) => ({ ...p, isLrPlate: true })));
+        }
+        if (forceExCheckbox.checked && typeof exlicensePlates !== "undefined") {
+          extraList.push(...exlicensePlates.map((p) => ({ ...p, isExPlate: true })));
+        }
+
+        const hsList = [];
+        if (forceHsCheckbox.checked) {
+          const hsSource =
+            typeof hslicensePlates !== "undefined" && Array.isArray(hslicensePlates)
+              ? hslicensePlates
+              : typeof historicalLicensePlates !== "undefined" &&
+                  Array.isArray(historicalLicensePlates)
+                ? historicalLicensePlates
+                : null;
+          if (hsSource) {
+            hsList.push(...hsSource.map((p) => ({ ...p, isHsPlate: true })));
+          }
+        }
+
+        return preferHsCheckbox.checked
+          ? [...hsList, ...standardList, ...extraList]
+          : [...standardList, ...extraList, ...hsList];
+      }
+
+      function loadSpecificCode(autoSolve = false) {
+        const query = codeInput.value.trim().toUpperCase();
+        if (!query) return;
+
+        if (syncCodeToggle.checked) {
+          plateCodeInput.value = query;
+          runTests();
+        }
+
+        const pool = getAllTestPlates();
+        const matches = pool.filter((p) => String(p.code).toUpperCase() === query);
+
+        let match = matches[0];
+        if (query === "BK" && matches.length > 1) {
+          const preferredLand = bkVariantSelect.value;
+          match = matches.find((p) => p.land === preferredLand) || matches[0];
+        }
+
+        if (!match) {
+          metaBox.textContent = `Kein Eintrag für "${query}" gefunden (prüfe ggf. die Checkboxen oben).`;
+          return;
+        }
+
+        // Reset round state in app.js globals so checkGuess() works cleanly
+        tryCount = 0;
+        roundFinished = false;
+        currentPlate = { ...match };
+        availablePlates = pool.filter((p) => p !== match);
+        roundTotal = pool.length;
+        total = roundTotal;
+
+        const buttonContainer = document.getElementById("button-container");
+        if (buttonContainer) buttonContainer.innerHTML = "";
+
+        showPoints();
+        showPercentage();
+
+        drawLicensePlate(
+          currentPlate.code,
+          currentPlate.land,
+          false,
+          currentPlate
+        );
+
+        let duplicateNote = "";
+        if (matches.length > 1) {
+          if (query === "BK") {
+            const mobileMode = typeof isMobileViewport === "function" && isMobileViewport();
+            duplicateNote = ` (Hinweis: ${matches.length} BK-Einträge gefunden – aktiv: ${currentPlate.land}, Modus: ${
+              mobileMode ? "Mobile (beide gültig)" : "Desktop (getrennt)"
+            })`;
+          } else {
+            duplicateNote = ` (Hinweis: ${matches.length} Einträge gefunden – aktiv: ${
+              currentPlate.isHsPlate ? "Historisch" : "Standard/EX/LR"
+            })`;
+          }
+        }
+
+        metaBox.textContent = `Geladenes Objekt${duplicateNote}:\n${JSON.stringify(
+          currentPlate,
+          null,
+          2
+        )}`;
+
+        if (autoSolve) {
+          const guessEl = document.getElementById("guess");
+          guessEl.value = currentPlate.city || "";
+          checkGuess();
+        }
+      }
+
+      function getPatternsForCode(code) {
+        const table = requireKfzRegexTable();
+        const historicTable =
+          typeof window.KFZ_HISTORIC_REGEX_TABLE === "object" &&
+          window.KFZ_HISTORIC_REGEX_TABLE !== null
+            ? window.KFZ_HISTORIC_REGEX_TABLE
+            : {};
+        const desktopBkTable =
+          typeof window.KFZ_DESKTOP_BK_REGEX === "object" &&
+          window.KFZ_DESKTOP_BK_REGEX !== null
+            ? window.KFZ_DESKTOP_BK_REGEX
+            : {};
+
+        const list = [
+          ...extractRegexList(table[code]).map((regex) => ({
+            regex,
+            label: code === "BK" ? "Mobile / Fallback (BK gesamt)" : "Standard / EX / LR",
+          })),
+          ...extractRegexList(historicTable[code]).map((regex) => ({
+            regex,
+            label: "Historisch (HS)",
+          })),
+        ];
+
+        if (code === "BK") {
+          for (const [land, entry] of Object.entries(desktopBkTable)) {
+            for (const regex of extractRegexList(entry)) {
+              list.push({
+                regex,
+                label: `Desktop BK (${land})`,
+              });
+            }
+          }
+        }
+
+        return list;
+      }
+
+      function evaluateGuess(guess, code) {
+        const cleanGuess = String(guess || "").trim();
+        if (!cleanGuess) {
+          return { valid: false, matchedEntries: [] };
+        }
+
+        const entries = getPatternsForCode(code);
+        const matchedEntries = entries.filter((item) => item.regex.test(cleanGuess));
+
+        return {
+          valid: matchedEntries.length > 0,
+          matchedEntries,
+        };
+      }
+
+      function runTests() {
+        let table;
+        try {
+          table = requireKfzRegexTable();
+        } catch (err) {
+          updateTableStatus();
+          return;
+        }
+
+        const rawCode = plateCodeInput.value.trim();
+        const historicTable =
+          typeof window.KFZ_HISTORIC_REGEX_TABLE === "object" &&
+          window.KFZ_HISTORIC_REGEX_TABLE !== null
+            ? window.KFZ_HISTORIC_REGEX_TABLE
+            : {};
+        const code =
+          table[rawCode] || historicTable[rawCode] ? rawCode : rawCode.toUpperCase();
+
+        if (!code) {
+          outputSection.style.display = "block";
+          patternInfoEl.innerHTML = `<span style="color: var(--err-text);">Please enter a plate code first.</span>`;
+          resultsListEl.innerHTML = "";
+          return;
+        }
+
+        const entries = getPatternsForCode(code);
+        outputSection.style.display = "block";
+
+        if (entries.length === 0) {
+          patternInfoEl.innerHTML = `<span style="color: var(--err-text);">No regex entry found for code <strong>"${escapeHtml(code)}"</strong>.</span>`;
+          resultsListEl.innerHTML = "";
+          return;
+        }
+
+        patternInfoEl.innerHTML = `
+          <div><strong>Active Regex Patterns for "${escapeHtml(code)}" (${entries.length}):</strong></div>
+          <div class="regex-box">${entries
+            .map((e) => `[${e.label}] ${escapeHtml(e.regex.toString())}`)
+            .join("\n")}</div>
+        `;
+
+        const options = testInputsEl.value
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter((s) => s.length > 0);
+
+        if (options.length === 0) {
+          resultsListEl.innerHTML = `<div style="color: var(--muted); font-size: 0.88rem;">Enter at least one option above to test against these patterns.</div>`;
+          return;
+        }
+
+        resultsListEl.innerHTML = options
+          .map((option) => {
+            const { valid, matchedEntries } = evaluateGuess(option, code);
+            const matchSummary = matchedEntries
+              .map((m) => `[${m.label}] ${escapeHtml(m.regex.toString())}`)
+              .join(" | ");
+            return `
+              <div class="result-item ${valid ? "accepted" : "rejected"}">
+                <div>
+                  <strong>${escapeHtml(option)}</strong>
+                  ${
+                    matchedEntries.length > 0
+                      ? `<span class="matched-regex">matched ${matchSummary}</span>`
+                      : ""
+                  }
+                </div>
+                <span class="badge">${valid ? "Accepted" : "Rejected"}</span>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Plate Inspector events
+      loadBtn.addEventListener("click", () => loadSpecificCode(false));
+      autoSubmitBtn.addEventListener("click", () => loadSpecificCode(true));
+      preferHsCheckbox.addEventListener("change", () => {
+        if (codeInput.value.trim()) loadSpecificCode(false);
+      });
+      bkVariantSelect.addEventListener("change", () => {
+        if (codeInput.value.trim().toUpperCase() === "BK") loadSpecificCode(false);
+      });
+      codeInput.addEventListener("keyup", (e) => {
+        if (e.key === "Enter") loadSpecificCode(false);
+      });
+
+      // Regex Tester events
+      runTestBtn.addEventListener("click", runTests);
+      plateCodeInput.addEventListener("input", () => {
+        if (syncCodeToggle.checked) {
+          codeInput.value = plateCodeInput.value.trim().toUpperCase();
+        }
+        runTests();
+      });
+      testInputsEl.addEventListener("input", runTests);
+
+      clearBtn.addEventListener("click", () => {
+        plateCodeInput.value = "";
+        testInputsEl.value = "";
+        outputSection.style.display = "none";
+        plateCodeInput.focus();
+      });
+
+      window.addEventListener("load", updateTableStatus);
+    })();
+  </script>
+</body>
+</html>

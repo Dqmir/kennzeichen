@@ -3,6 +3,12 @@
   src: url('../../fonts/EuroPlate.ttf') format('truetype');
 }
 
+@font-face {
+  font-family: 'dinfont';
+  src: url('../../fonts/DINMittelschriftStd.otf');
+}
+
+
 * {
   box-sizing: border-box;
 }

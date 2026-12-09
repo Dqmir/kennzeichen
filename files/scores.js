@@ -1,0 +1,89 @@
+/* Shared best-score helper scoped to active settings toggles (lr, ex, hs) */
+
+const KFZ_SETTINGS_KEY = "kfzTrainerSettings";
+const KFZ_SCORES_KEY = "kfzBestScores";
+
+function getTrainerSettings() {
+  let includeLr = false;
+  let includeEx = false;
+  let includeHs = false;
+
+  try {
+    const raw = localStorage.getItem(KFZ_SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      includeLr = Boolean(parsed.includeLrPlates);
+      includeEx = Boolean(parsed.includeExPlates);
+      includeHs = Boolean(parsed.includeHsPlates);
+    }
+  } catch (e) {
+    console.warn("Could not read settings:", e);
+  }
+
+  return { includeLr, includeEx, includeHs };
+}
+
+function getActiveScoreKey(regionKey) {
+  const cleanRegion =
+    regionKey && regionKey.trim() ? regionKey.trim() : "Deutschland";
+  const { includeLr, includeEx, includeHs } = getTrainerSettings();
+
+  if (!includeLr && !includeEx && !includeHs) {
+    return cleanRegion;
+  }
+  return `${cleanRegion}__lr${includeLr ? 1 : 0}_ex${includeEx ? 1 : 0}_hs${includeHs ? 1 : 0}`;
+}
+
+function getAllBestScores() {
+  try {
+    const raw = localStorage.getItem(KFZ_SCORES_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    console.warn("Could not read best scores:", e);
+    return {};
+  }
+}
+
+function getBestScoreForRegion(regionKey) {
+  const scores = getAllBestScores();
+  return scores[getActiveScoreKey(regionKey)] || null;
+}
+
+function saveBestScoreForRegion(regionKey, points, fixedTotal) {
+  if (!fixedTotal || fixedTotal <= 0) return;
+
+  const scoreKey = getActiveScoreKey(regionKey);
+  const percentage = Number(((points / fixedTotal) * 100).toFixed(2));
+  const scores = getAllBestScores();
+  const currentBest = scores[scoreKey];
+
+  const isBetter =
+    !currentBest ||
+    percentage > currentBest.bestPercentage ||
+    (percentage === currentBest.bestPercentage &&
+      points > currentBest.bestPoints) ||
+    (percentage === currentBest.bestPercentage &&
+      fixedTotal > currentBest.bestTotal);
+
+  if (isBetter) {
+    scores[scoreKey] = {
+      bestPoints: points,
+      bestTotal: fixedTotal,
+      bestPercentage: percentage,
+    };
+
+    try {
+      localStorage.setItem(KFZ_SCORES_KEY, JSON.stringify(scores));
+    } catch (e) {
+      console.warn("Could not save best score:", e);
+    }
+  }
+}
+
+function clearAllBestScores() {
+  try {
+    localStorage.removeItem(KFZ_SCORES_KEY);
+  } catch (e) {
+    console.warn("Could not clear best scores from localStorage:", e);
+  }
+}

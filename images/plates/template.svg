@@ -25,15 +25,15 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      showgrid="false"
-     inkscape:zoom="9.2489567"
-     inkscape:cx="23.245865"
-     inkscape:cy="34.760677"
+     inkscape:zoom="13.08"
+     inkscape:cx="20.718654"
+     inkscape:cy="24.808869"
      inkscape:window-width="1920"
      inkscape:window-height="1017"
      inkscape:window-x="-8"
      inkscape:window-y="-8"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer2" />
+     inkscape:current-layer="g12" />
   <g
      inkscape:groupmode="layer"
      id="layer2"
@@ -290,18 +290,12 @@
          y="-0.5496273"
          rx="10.032941"
          ry="4.059679" />
+      <path
+         d="m 45.949308,276.78546 h 25.996851 c 11.38705,0 19.336501,-5.5861 23.848351,-12.67615 3.4376,-5.37125 4.297,-8.37915 4.297,-25.56715 0,-16.00633 -0.322275,-18.9068 -4.08215,-25.3523 -4.94155,-8.37915 -13.213276,-12.891 -23.311226,-12.891 H 45.949308 Z m 11.601901,-65.52925 h 13.857825 c 6.23065,0 10.09795,1.61137 13.642976,6.4455 3.115325,4.18957 3.4376,7.51975 3.4376,21.27015 0,14.1801 -0.322275,16.3286 -2.900475,20.1959 -3.007901,4.40443 -7.627176,6.66035 -14.180101,6.66035 H 57.551209 Z"
+         id="text1"
+         style="font-size:107.425px;line-height:1.25;font-family:'DIN 1451 Std';-inkscape-font-specification:'DIN 1451 Std';letter-spacing:0px;word-spacing:0px;fill:#fdfdfd;stroke-width:3.77474425;stroke:#ffffff;stroke-opacity:1;stroke-dasharray:none"
+         transform="scale(1.0340592,0.96706262)"
+         aria-label="D" />
     </g>
-    <text
-       xml:space="preserve"
-       style="font-weight:900;font-size:109.246px;line-height:1.25;font-family:Arial;-inkscape-font-specification:'Arial Heavy';text-decoration-color:#000000;letter-spacing:0px;word-spacing:0px;display:inline;fill:#fdfdfd;fill-opacity:1;stroke-width:16.387;-inkscape-stroke:none;stop-color:#000000"
-       x="35.899139"
-       y="254.92801"
-       id="text1"
-       transform="matrix(0.09153605,0,0,0.1032678,-6.5910749,-6.5910749)"><tspan
-         sodipodi:role="line"
-         id="tspan1"
-         style="font-size:109.246px;fill:#fdfdfd;fill-opacity:1;stroke-width:16.387"
-         x="35.899139"
-         y="254.92801">D</tspan></text>
   </g>
 </svg>

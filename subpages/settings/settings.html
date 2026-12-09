@@ -39,8 +39,40 @@
       </div>
 
       <div class="settings-list">
+
+        <!-- <div class="setting-item">
+          <span class="setting-title" id="setting-lang-label">Sprache</span>
+
+          <div class="custom-select" id="language-dropdown" role="combobox" aria-expanded="false" aria-haspopup="listbox" tabindex="0">
+            <div class="custom-select-trigger" id="language-trigger">
+              <span class="lang-option-content" id="selected-language-display">
+              </span>
+              <span class="custom-select-arrow">▼</span>
+            </div>
+
+            <ul class="custom-select-options" id="language-options" role="listbox">
+            <li class="custom-option" data-value="de" role="option">
+              <img class="lang-flag" src="../../images/flags/Germany.png" alt="Deutsch">
+              <span>Deutsch</span>
+            </li>
+            <li class="custom-option" data-value="en" role="option">
+              <img class="lang-flag" src="../../images/flags/United%20Kingdom.png" alt="English">
+              <span>English</span>
+            </li>
+            <li class="custom-option" data-value="fr" role="option">
+              <img class="lang-flag" src="../../images/flags/France.png" alt="Français">
+              <span>Français</span>
+            </li>
+            <li class="custom-option" data-value="es" role="option">
+              <img class="lang-flag" src="../../images/flags/Spain.png" alt="Español">
+              <span>Español</span>
+            </li>
+            </ul>
+          </div>
+        </div> -->
+
         <div class="setting-item">
-          <span class="setting-title">Landesregierung KFZ-Kennzeichen aktivieren</span>
+          <span class="setting-title" id="setting-lr-label">Landesregierung KFZ-Kennzeichen aktivieren</span>
           <label class="switch">
             <input type="checkbox" id="toggle-lr-plates">
             <span class="slider"></span>
@@ -48,12 +80,21 @@
         </div>
 
         <div class="setting-item">
-          <span class="setting-title">Unterscheidungszeichen des Bundes aktivieren</span>
+          <span class="setting-title" id="setting-ex-label">Bundesweit KFZ-Kennzeichen aktivieren</span>
           <label class="switch">
             <input type="checkbox" id="toggle-ex-plates">
             <span class="slider"></span>
           </label>
         </div>
+
+        <div class="setting-item">
+          <span class="setting-title" id="setting-hs-label">Historische KFZ-Kennzeichen aktivieren</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-hs-plates">
+            <span class="slider"></span>
+          </label>
+        </div>
+
       </div>
     </main>
 

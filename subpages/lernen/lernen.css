@@ -11,6 +11,11 @@
   src: url('../../fonts/EuroPlate.ttf');
 }
 
+@font-face {
+  font-family: 'dinfont';
+  src: url('../../fonts/DINMittelschriftStd.otf');
+}
+
 /* Elimination of the native browser searchbar elements and decorations */
 
 input[type="search"]::-webkit-search-cancel-button,
