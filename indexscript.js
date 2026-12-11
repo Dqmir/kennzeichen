@@ -35,7 +35,10 @@ document.querySelectorAll("#mapImage1, #mapImage2, #mapImage3, #mapImage4").forE
 
 // Initial call to the function
 updateMapImage();
-window.addEventListener("load", renderStateScoreBadges);
+window.addEventListener("load", () => {
+  renderStateScoreBadges();
+  updateHistoricModeIndicator();
+});
 
 // Event listeners for the position and click of the cursor
 window.addEventListener("resize", () => {
@@ -43,16 +46,22 @@ window.addEventListener("resize", () => {
   renderStateScoreBadges();
 });
 
-window.addEventListener("pageshow", renderStateScoreBadges);
+window.addEventListener("pageshow", () => {
+  renderStateScoreBadges();
+  updateHistoricModeIndicator();
+});
+
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     renderStateScoreBadges();
+    updateHistoricModeIndicator();
   }
 });
 
 window.addEventListener("storage", (event) => {
   if (event.key === KFZ_SETTINGS_KEY || event.key === KFZ_SCORES_KEY) {
     renderStateScoreBadges();
+    updateHistoricModeIndicator();
   }
 });
 
@@ -336,3 +345,22 @@ function resetAllScores() {
   clearAllBestScores();
   renderStateScoreBadges();
 }
+
+// Check whether historic mode is enabled in settings (using scores.js helper)
+function isHistoricModeEnabled() {
+  if (typeof getTrainerSettings === "function") {
+    return getTrainerSettings().includeHs;
+  }
+  return false;
+}
+
+// Show or hide the historic mode indicator in the bottom-left HUD
+function updateHistoricModeIndicator() {
+  const indicator = document.getElementById("historicModeIndicator");
+  if (!indicator) return;
+
+  indicator.hidden = !isHistoricModeEnabled();
+}
+
+// Run immediately on initial script load as well
+updateHistoricModeIndicator();

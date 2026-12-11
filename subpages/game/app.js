@@ -48,66 +48,65 @@ function setEinreichenButtonVisible(visible) {
   }
 }
 
-  function getActiveLicensePlates() {
-    const { includeLr, includeEx, includeHs } = getTrainerSettings();
-    let active = [...licensePlates];
+function getActiveLicensePlates() {
+  const { includeLr, includeEx, includeHs } = getTrainerSettings();
+  let active = [...licensePlates];
 
-    // On mobile (no state seal shown), keep only one BK entry since both answers are accepted
-    if (isMobileViewport()) {
-      let seenBk = false;
-      active = active.filter((plate) => {
-        if (plate.code !== "BK") return true;
-        if (seenBk) return false;
-        seenBk = true;
-        return true;
-      });
-    }
-
-    if (
-      includeLr &&
-      typeof lrlicensePlates !== "undefined" &&
-      Array.isArray(lrlicensePlates)
-    ) {
-      const taggedLrPlates = lrlicensePlates.map((plate) => ({
-        ...plate,
-        isLrPlate: true,
-      }));
-      active.push(...taggedLrPlates);
-    }
-
-    if (
-      includeEx &&
-      typeof exlicensePlates !== "undefined" &&
-      Array.isArray(exlicensePlates)
-    ) {
-      const taggedExPlates = exlicensePlates.map((plate) => ({
-        ...plate,
-        isExPlate: true,
-      }));
-      active.push(...taggedExPlates);
-    }
-
-    if (includeHs) {
-      const hsSource =
-        typeof hslicensePlates !== "undefined" && Array.isArray(hslicensePlates)
-          ? hslicensePlates
-          : typeof historicalLicensePlates !== "undefined" &&
-              Array.isArray(historicalLicensePlates)
-            ? historicalLicensePlates
-            : null;
-
-      if (hsSource) {
-        const taggedHsPlates = hsSource.map((plate) => ({
-          ...plate,
-          isHsPlate: true,
-        }));
-        active.push(...taggedHsPlates);
-      }
-    }
-
-    return active;
+  // On mobile (no state seal shown), keep only one BK entry since both answers are accepted
+  if (isMobileViewport()) {
+    let seenBk = false;
+    active = active.filter((plate) => {
+      if (plate.code !== "BK") return true;
+      if (seenBk) return false;
+      seenBk = true;
+      return true;
+    });
   }
 
+  if (
+    includeLr &&
+    typeof lrlicensePlates !== "undefined" &&
+    Array.isArray(lrlicensePlates)
+  ) {
+    const taggedLrPlates = lrlicensePlates.map((plate) => ({
+      ...plate,
+      isLrPlate: true,
+    }));
+    active.push(...taggedLrPlates);
+  }
+
+  if (
+    includeEx &&
+    typeof exlicensePlates !== "undefined" &&
+    Array.isArray(exlicensePlates)
+  ) {
+    const taggedExPlates = exlicensePlates.map((plate) => ({
+      ...plate,
+      isExPlate: true,
+    }));
+    active.push(...taggedExPlates);
+  }
+
+  if (includeHs) {
+    const hsSource =
+      typeof hslicensePlates !== "undefined" && Array.isArray(hslicensePlates)
+        ? hslicensePlates
+        : typeof historicalLicensePlates !== "undefined" &&
+            Array.isArray(historicalLicensePlates)
+          ? historicalLicensePlates
+          : null;
+
+    if (hsSource) {
+      const taggedHsPlates = hsSource.map((plate) => ({
+        ...plate,
+        isHsPlate: true,
+      }));
+      active.push(...taggedHsPlates);
+    }
+  }
+
+  return active;
+}
 
 function getPlatesForArea(selectedArea) {
   const allPlates = getActiveLicensePlates();
@@ -147,6 +146,7 @@ function resetGame() {
     guessEl.style.display = "";
   }
   setEinreichenButtonVisible(true);
+  updateProgressUI();
 
   startNextQuestion();
 }
@@ -156,6 +156,8 @@ function startNextQuestion() {
   if (!currentPlate) {
     return;
   }
+
+  updateProgressUI();
 
   if (area && area !== "Deutschland") {
     updatePage(currentPlate.land);
@@ -254,52 +256,52 @@ function extractRegexList(entry) {
 }
 
 function isGuessValid(guess, plateOrCity) {
-    const regexTable = requireKfzRegexTable();
-    const cleanGuess = String(guess || "").trim();
-    if (!cleanGuess) {
-      return false;
-    }
-
-    const plate =
-      typeof plateOrCity === "object" && plateOrCity !== null
-        ? plateOrCity
-        : { code: "", city: String(plateOrCity || ""), kreis: "", land: "", isHsPlate: false };
-
-    const historicTable =
-      typeof window.KFZ_HISTORIC_REGEX_TABLE === "object" &&
-      window.KFZ_HISTORIC_REGEX_TABLE !== null
-        ? window.KFZ_HISTORIC_REGEX_TABLE
-        : {};
-
-    const desktopBkTable =
-      typeof window.KFZ_DESKTOP_BK_REGEX === "object" &&
-      window.KFZ_DESKTOP_BK_REGEX !== null
-        ? window.KFZ_DESKTOP_BK_REGEX
-        : {};
-
-    let entry;
-    if (plate.isHsPlate && historicTable[plate.code]) {
-      entry = historicTable[plate.code];
-    } else if (
-      !isMobileViewport() &&
-      plate.code === "BK" &&
-      desktopBkTable[plate.land]
-    ) {
-      entry = desktopBkTable[plate.land];
-    } else {
-      entry = regexTable[plate.code];
-    }
-
-    const patterns = extractRegexList(entry);
-    if (patterns.length === 0) {
-      console.warn(
-        `No regex entry found in KFZ_REGEX_TABLE for code "${plate.code}".`,
-      );
-      return false;
-    }
-
-    return patterns.some((regex) => regex.test(cleanGuess));
+  const regexTable = requireKfzRegexTable();
+  const cleanGuess = String(guess || "").trim();
+  if (!cleanGuess) {
+    return false;
   }
+
+  const plate =
+    typeof plateOrCity === "object" && plateOrCity !== null
+      ? plateOrCity
+      : { code: "", city: String(plateOrCity || ""), kreis: "", land: "", isHsPlate: false };
+
+  const historicTable =
+    typeof window.KFZ_HISTORIC_REGEX_TABLE === "object" &&
+    window.KFZ_HISTORIC_REGEX_TABLE !== null
+      ? window.KFZ_HISTORIC_REGEX_TABLE
+      : {};
+
+  const desktopBkTable =
+    typeof window.KFZ_DESKTOP_BK_REGEX === "object" &&
+    window.KFZ_DESKTOP_BK_REGEX !== null
+      ? window.KFZ_DESKTOP_BK_REGEX
+      : {};
+
+  let entry;
+  if (plate.isHsPlate && historicTable[plate.code]) {
+    entry = historicTable[plate.code];
+  } else if (
+    !isMobileViewport() &&
+    plate.code === "BK" &&
+    desktopBkTable[plate.land]
+  ) {
+    entry = desktopBkTable[plate.land];
+  } else {
+    entry = regexTable[plate.code];
+  }
+
+  const patterns = extractRegexList(entry);
+  if (patterns.length === 0) {
+    console.warn(
+      `No regex entry found in KFZ_REGEX_TABLE for code "${plate.code}".`,
+    );
+    return false;
+  }
+
+  return patterns.some((regex) => regex.test(cleanGuess));
+}
 
 function checkGuess() {
   const guess = String(document.querySelector("#guess").value.trim());
@@ -561,6 +563,23 @@ function showPercentage() {
 
   percentageDiv.innerText = percentageString;
   percentageDiv.style.color = color;
+}
+
+function updateProgressUI() {
+  const displayTotal = roundTotal || total;
+  const playedCount = Math.max(0, displayTotal - availablePlates.length);
+
+  const progressTextEl = document.getElementById("round-progress-text");
+  if (progressTextEl) {
+    progressTextEl.innerText =
+      displayTotal > 0 ? `Kennzeichen ${playedCount} / ${displayTotal}` : "";
+  }
+
+  const progressBarEl = document.getElementById("round-progress-bar");
+  if (progressBarEl) {
+    const pct = displayTotal > 0 ? (playedCount / displayTotal) * 100 : 0;
+    progressBarEl.style.width = `${pct}%`;
+  }
 }
 
 function getColorFromPercentage(percentage) {

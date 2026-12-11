@@ -298,6 +298,7 @@ async function loadImage(src) {
 }
 
 // Draws a single plate row onto the viewport canvas
+// Replace the text-drawing section inside drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) in lernen.js:
 function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
   if (!isMobile && img) {
     ctx.drawImage(img, x, y, width, height);
@@ -310,6 +311,7 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
 
   ctx.textAlign = 'left';
 
+  const displayCity = plate.isHsPlate ? `${plate.city} (Historisch)` : plate.city;
   const kreis = (plate.kreis || '').trim();
   const land = (plate.land || '').trim();
 
@@ -317,7 +319,7 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
     ctx.textBaseline = 'middle';
-    ctx.fillText(plate.city, x + infoOffsetX, y + height / 2);
+    ctx.fillText(displayCity, x + infoOffsetX, y + height / 2);
     ctx.textBaseline = 'alphabetic';
     return;
   }
@@ -326,7 +328,7 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
     // e.g. historical Landesregierung plate RWL (has land, no kreis)
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
-    ctx.fillText(plate.city, x + infoOffsetX, y + cityOffsetY);
+    ctx.fillText(displayCity, x + infoOffsetX, y + cityOffsetY);
 
     ctx.fillStyle = '#cccccc';
     ctx.fillText(land, x + infoOffsetX, y + combinedOffsetY);
@@ -336,7 +338,7 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
   if (kreis.length <= maxLineLength) {
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
-    ctx.fillText(plate.city, x + infoOffsetX, y + cityOffsetY);
+    ctx.fillText(displayCity, x + infoOffsetX, y + cityOffsetY);
 
     if (kreis.length + land.length <= maxLineLength) {
       ctx.fillStyle = '#cccccc';
@@ -361,7 +363,7 @@ function drawPlateRow(ctx, plate, img, x, y, width, height, isMobile) {
 
     ctx.font = `${cityFontsize}px "searchbarfont"`;
     ctx.fillStyle = 'white';
-    ctx.fillText(plate.city, x + infoOffsetX, y + cityOffsetY);
+    ctx.fillText(displayCity, x + infoOffsetX, y + cityOffsetY);
 
     ctx.font = `${kreislandFontsize}px "searchbarfont"`;
     ctx.fillStyle = '#cccccc';

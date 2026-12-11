@@ -1,7 +1,18 @@
-/* Shared best-score helper scoped to active settings toggles (lr, ex, hs) */
+/* Shared best-score helper:
+   - hs active: tracks & saves its own scores for Deutschland and any Bundesland that has historic (hs) plates.
+     Bundesländer in BUNDESLAENDER_WITHOUT_HS stay on their default base key (and are not altered by hs).
+   - lr or ex active (without effective hs): only tracks & saves scores for Deutschland; Bundesländer do not save new scores. */
 
 const KFZ_SETTINGS_KEY = "kfzTrainerSettings";
 const KFZ_SCORES_KEY = "kfzBestScores";
+
+// Add or remove Bundesländer here that have no historic (hs) plates
+const BUNDESLAENDER_WITHOUT_HS = [
+  "Berlin",
+  "Bremen",
+  "Hamburg",
+  "Saarland",
+];
 
 function getTrainerSettings() {
   let includeLr = false;
@@ -23,15 +34,30 @@ function getTrainerSettings() {
   return { includeLr, includeEx, includeHs };
 }
 
+function regionHasHistoricPlates(cleanRegion) {
+  const lower = cleanRegion.toLowerCase();
+  return !BUNDESLAENDER_WITHOUT_HS.some((state) => state.toLowerCase() === lower);
+}
+
 function getActiveScoreKey(regionKey) {
   const cleanRegion =
     regionKey && regionKey.trim() ? regionKey.trim() : "Deutschland";
   const { includeLr, includeEx, includeHs } = getTrainerSettings();
 
-  if (!includeLr && !includeEx && !includeHs) {
-    return cleanRegion;
+  if (cleanRegion.toLowerCase() === "deutschland") {
+    if (!includeLr && !includeEx && !includeHs) {
+      return cleanRegion;
+    }
+    return `${cleanRegion}__lr${includeLr ? 1 : 0}_ex${includeEx ? 1 : 0}_hs${includeHs ? 1 : 0}`;
   }
-  return `${cleanRegion}__lr${includeLr ? 1 : 0}_ex${includeEx ? 1 : 0}_hs${includeHs ? 1 : 0}`;
+
+  // Only scope to __hs1 if hs is active AND this Bundesland is not in BUNDESLAENDER_WITHOUT_HS
+  const effectiveHs = includeHs && regionHasHistoricPlates(cleanRegion);
+  if (effectiveHs) {
+    return `${cleanRegion}__hs1`;
+  }
+
+  return cleanRegion;
 }
 
 function getAllBestScores() {
@@ -52,7 +78,19 @@ function getBestScoreForRegion(regionKey) {
 function saveBestScoreForRegion(regionKey, points, fixedTotal) {
   if (!fixedTotal || fixedTotal <= 0) return;
 
-  const scoreKey = getActiveScoreKey(regionKey);
+  const cleanRegion =
+    regionKey && regionKey.trim() ? regionKey.trim() : "Deutschland";
+  const isDeutschland = cleanRegion.toLowerCase() === "deutschland";
+  const { includeLr, includeEx, includeHs } = getTrainerSettings();
+
+  const effectiveHs = includeHs && regionHasHistoricPlates(cleanRegion);
+
+  // If lr or ex is active on a Bundesland without effective hs, do not save new scores
+  if (!isDeutschland && !effectiveHs && (includeLr || includeEx)) {
+    return;
+  }
+
+  const scoreKey = getActiveScoreKey(cleanRegion);
   const percentage = Number(((points / fixedTotal) * 100).toFixed(2));
   const scores = getAllBestScores();
   const currentBest = scores[scoreKey];
