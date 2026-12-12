@@ -52,13 +52,14 @@ function getActiveLicensePlates() {
   const { includeLr, includeEx, includeHs } = getTrainerSettings();
   let active = [...licensePlates];
 
-  // On mobile (no state seal shown), keep only one BK entry since both answers are accepted
+  // On mobile (no state seal shown), keep at most one BK entry per Bundesland
   if (isMobileViewport()) {
-    let seenBk = false;
+    const seenBkByLand = new Set();
     active = active.filter((plate) => {
       if (plate.code !== "BK") return true;
-      if (seenBk) return false;
-      seenBk = true;
+      const landKey = (plate.land || "").trim().toLowerCase();
+      if (seenBkByLand.has(landKey)) return false;
+      seenBkByLand.add(landKey);
       return true;
     });
   }

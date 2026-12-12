@@ -1,8 +1,3 @@
-/* Shared best-score helper:
-   - hs active: tracks & saves its own scores for Deutschland and any Bundesland that has historic (hs) plates.
-     Bundesländer in BUNDESLAENDER_WITHOUT_HS stay on their default base key (and are not altered by hs).
-   - lr or ex active (without effective hs): only tracks & saves scores for Deutschland; Bundesländer do not save new scores. */
-
 const KFZ_SETTINGS_KEY = "kfzTrainerSettings";
 const KFZ_SCORES_KEY = "kfzBestScores";
 
@@ -80,16 +75,6 @@ function saveBestScoreForRegion(regionKey, points, fixedTotal) {
 
   const cleanRegion =
     regionKey && regionKey.trim() ? regionKey.trim() : "Deutschland";
-  const isDeutschland = cleanRegion.toLowerCase() === "deutschland";
-  const { includeLr, includeEx, includeHs } = getTrainerSettings();
-
-  const effectiveHs = includeHs && regionHasHistoricPlates(cleanRegion);
-
-  // If lr or ex is active on a Bundesland without effective hs, do not save new scores
-  if (!isDeutschland && !effectiveHs && (includeLr || includeEx)) {
-    return;
-  }
-
   const scoreKey = getActiveScoreKey(cleanRegion);
   const percentage = Number(((points / fixedTotal) * 100).toFixed(2));
   const scores = getAllBestScores();
