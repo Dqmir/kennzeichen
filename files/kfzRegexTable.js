@@ -433,7 +433,7 @@ window.KFZ_REGEX_TABLE = {
   NEA: /^(?:neustadt(?:[\s.,\/()-]*(?:an[\s.,\/()-]*der[\s.,\/()-]*aisch[\s.,\/()-]*|aisch[\s.,\/()-]*)))$/i,
   NEB: /^(?:nebra)$/i,
   NEC: /^(?:neustadt(?:[\s.,\/()-]*(?:bei[\s.,\/()-]*coburg[\s.,\/()-]*|coburg[\s.,\/()-]*)))$/i,
-  NEN: /^(?:neunburg(?:[\s.,\/()-]*(?:vorm[\s.,\/()-]*wald[\s.,\/()-]*|wald[\s.,\/()-]*)))$/i,
+  NEN: /^(?:neunburg(?:[\s.,\/()-]*(?:vorm[\s.,\/()-]*wald[\s.,\/()-]*|wald[\s.,\/()-]*))?)$/i,
   NES: /^(?:neustadt(?:[\s.,\/()-]*(?:an[\s.,\/()-]*der[\s.,\/()-]*saa?le[\s.,\/()-]*|saa?le[\s.,\/()-]*)))$/i,
   NEU: /^(?:(?:titisee[\s.,\/()-]*)?neustadt)$/i,
   NEW: /^(?:neustadt(?:[\s.,\/()-]*(?:an[\s.,\/()-]*der[\s.,\/()-]*waldnaa?b|waldnaa?b)))$/i,
