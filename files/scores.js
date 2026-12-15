@@ -7,6 +7,8 @@ const BUNDESLAENDER_WITHOUT_HS = [
   "Bremen",
   "Hamburg",
   "Saarland",
+  "Sachsen",
+  "Sachsen-Anhalt"
 ];
 
 function getTrainerSettings() {
